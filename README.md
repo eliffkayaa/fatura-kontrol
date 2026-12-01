@@ -17,3 +17,8 @@
 - **KDV:** Mal veya hizmet alımında hesaplanan katma değer vergisidir.
 - **Tevkifat:** Verginin belirli bir kısmının alıcı tarafından kesilerek vergi dairesine ödenmesidir.
 - **İade faturası:** Daha önce yapılan bir satışın tamamen veya kısmen geri alınması durumunda düzenlenen faturadır.
+
+  ## 2.Gün-Görüşme Hazırlığı
+  -Paydaş görüşmesi için sorular hazırlandı.
+  -Sorular mevcut süreç, hatalar ve hataların zararları olmak üzere üç gruba ayrıldı.
+  
