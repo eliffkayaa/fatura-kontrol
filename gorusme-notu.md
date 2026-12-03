@@ -1,0 +1,11 @@
+# GÖRÜŞME NOTU
+- GUEM Lojistik'te kesilen faturalardaki hatalar genellikle ay sonunda fark edilmektedir.
+- Hatalar genellikle konteyner boyutlarının farklı girilmesinden kaynaklanan fiyat farklılıklarından, ek ücretlerin yanlış girilmesinden ve bazı faturaların birden fazla kesilmesinden kaynaklanıyor.
+- Faturalar yönelik yasal itiraz süresinin takibi için şu anda herhangi bir özel yöntem kullanılmamaktadır.
+- Faturaların doğruluğunu kontrol etmek için konşimento ve tevkifat belgelerinden yararlanılmaktadır.
+- Ayda yaklaşık 300 faturadan 20-30 tanesinde hata tespit edilmektedir.
+- Yasal itiraz süresi geçince ilgili faturalar için iade talebi bulunmaktadır.
+- Hatalar özellikle gemi hatlarından gelen faturalarda (pdf olarak atılıyormuş) ve ek ücret kalemlerinde daha sık görülüyor.
+- Faturaların düzeltilmesi yaklaşık 2-3 haftayı bulabilmektedir. Bu süreçte de yaklaşık 40-50 bin TL civarında ceza ödendiği belirtilmiştir
+- Hatalı fatura süreçleri nedeniyle de bazen müşteri kayıpları yaşanmaktadır.
+- Mevcut sistemde faturalar manuel girilmektedir.
