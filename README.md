@@ -21,7 +21,7 @@
 ## 6.Açık sorular
 - Genellikle hangi türdeki faturalar yanlış kesilir(e-fatura, kağıt fatura vb.)
 
-## Hata türü               ## Kontrol kuralı
+## Hata türü               Kontrol kuralı
 . Mükerrer fatura   -->    Gelen faturanın daha önce sistemden kaydedilip kaydedilmediğine bakılarak bulunur
 . Yanlış ek ücret   -->    Faturadaki bu konuyla ilgili destekleyici belgeler ve operasyon kayıtlarıyla karşılaştırılır
 . Yanlış konteyner boyutu --> Konşimentoyla karşılaştırılır
