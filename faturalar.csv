@@ -1,4 +1,4 @@
-fatura_no,firma_adi,tasima_turu,fatura_tarihi,vade_tarihi,konteyner_no,konteyner_boyutu,tasima_ucreti,ek_ucret,kdv_orani,kdv_tutari,toplam_tutar
+fatura_no,gonderen_firma,tasima_turu,fatura_tarihi,vade_tarihi,konteyner_no,konteyner_boyutu,faturadaki_tasima_ucreti,faturadaki_ek_ucret,kdv_orani,kdv_tutari,fatura_toplami
 F001,FirmaA,Deniz,2026-11-01,2026-12-01,CNT001,40,600,100,20,140,840
 F002,FirmaB,Kara,2026-11-02,2026-12-02,,,3000,500,20,700,4200
 F003,FirmaC,Hava,2026-11-03,2026-12-03,,,2000,800,20,560,3360

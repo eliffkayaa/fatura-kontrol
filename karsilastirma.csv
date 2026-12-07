@@ -1,4 +1,4 @@
-firma_adi,tasima_turu,konteyner_boyutu,beklenen_tasima_ucreti,beklenen_ek_ucret,beklenen_kdv_orani
+firma_adi,tasima_turu,konteyner_boyutu,anlasmalı_tasima_ucreti,beklenen_ek_ucret,beklenen_kdv_orani
 FirmaA,Deniz,40,600,100,20
 FirmaB,Deniz,40,600,100,20
 FirmaC,Deniz,40,600,100,20
