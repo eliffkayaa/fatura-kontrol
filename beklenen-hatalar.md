@@ -1,13 +1,11 @@
-Beklenen Hatalar
+# Beklenen Kontrol Sonuçları
 
-Bu dosyada test amacıyla oluşturulan faturalardaki kasıtlı hatalar listelenmiştir.
+Toplam 20 fatura kaydı vardır. Düzeltilmiş test verisinde beklenen bulgular:
 
-Toplam 20 fatura kaydı bulunmaktadır. Bunlardan 5 tanesinde kasıtlı hata oluşturulmuştur.
+| Fatura / kayıt | Kontrol | Beklenen sonuç |
+|---|---|---|
+| F004 | KDV oranı | Hata: beklenen %20, gerçekleşen %10 |
+| F001 (FirmaA) | Mükerrer fatura | Mükerrer fatura uyarısı |
+| F001 ve F002 | Konteyner numarası | CNT001 farklı fatura numaralarında kullanıldığı için uyarı |
 
-Fatura No	Hata Türü	Açıklama	Beklenen Değer
-F004	Yanlış KDV oranı	Faturada KDV oranı %10 girilmiştir.	%20
-F001	Mükerrer fatura	F001 numaralı faturanın tekrarıdır.	Aynı fatura ikinci kez işlenmemeli
-F011	Yanlış ek ücret	Ek ücret 700 TL girilmiştir.	500 TL
-F013	Yanlış konteyner boyutu	Konteyner boyutu 20 olarak girilmiştir.	40
-F015	Yanlış taşıma ücreti	Taşıma ücreti 3.500 TL girilmiştir.	2.800 TL
-
+F011, F013 ve F015 fiyat/konteyner verileri anlaşma değerlerine göre düzeltilmiştir; bunlardan fiyat hatası beklenmez.
