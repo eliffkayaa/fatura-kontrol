@@ -35,19 +35,23 @@
 **Kullanıcı hikayesi 1:** Muhasebe sorumlusu olarak aynı faturanın sistemde iki kez ödenmesini istemiyorum.
 . Kabul kriteri
 - Aynı fatura numarasıyla sisteme gelen ikinci fatura mükerrer fatura olarak işaretlenir. Böylece sistemde tekrarlanma olmaz
+---
 **Kullanıcı hikayesi 2:** Muhasebe sorumlusu olarak faturalarda yer alan ek ücretlerin (bekleme ücreti, yakıt farkı, elleçleme ücreti vb.) doğru ve eksiksiz girildiğini otomatik olarak kontrol edilmesini istiyorum. Böylece hatalı ücretlendirilmelerin önüne geçebilirim
   . Kabuk kriterleri
   - Sistem, faturada yer alan ek ücreti ayrı ayrı okuyabilmelidir.
   - Ek ücretlerin ilgili taşıma ve hizmet kaydıyla eşleşmesi kontrol edilmedilidir.
   - Yanlış ve tanımlı olmayan ek ücretler tespit edilip uyarı verilmelidir
+---
   **Kullanıcı hikayesi 3:** Muhasebe sorumlusu olarak konteyner boyutlarının doğru girilmesini ve faturanın gerçek konteyner boyutuna göre hesaplanmasını istiyorum
     . Kabul kriteri
-    - Sisteme girilen konteyner boyutu , rezervasyon belgesindeki konteyner bilgisiyle karşılaştırılmalıdır. Uyuşma olmuyorsa sistem uyarı vermelidir
+    - Sisteme girilen konteyner boyutu , rezervasyon belgesindeki konteyner bilgisiyle karşılaştırılmalıdır. Uyuşma olmuyorsa sistem uyarı vermelidir 
+    ---
   **Kullanıcı hikayesi 4:** Muhasebe sorumlusu olarak faturadaki taşıma ücretinin onaylanmış navlun teklifi veya taşıma tarifesiyle karşılaştırılmasını isitiyorum
       . Kabul kriterleri
       - Faturadaki taşıma ücreti, anlaşmalı fiyat tarifesi ve taşıma kayıtlarıyla karşılaştırılımalıdır
       - İki tutar arasında fark varsa sistem uyarı vermelidir
       - Kontrol sonucu tespit edilen fiyat farkı kullanıcıya gösterilmelidir
+      ---
   **Kullanıcı hikayesi 5:** Muhasebe sorumlusu olarak KDV-Tevkifat oranlarının faturada yanlış hesaplanmasını istemiyorum.
      . Kabul kriterleri
     - Faturadaki oranlar kontrol edilmelidir.
