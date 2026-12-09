@@ -45,7 +45,8 @@
  **Kullanıcı hikayesi 3:** Muhasebe sorumlusu olarak konteyner boyutlarının doğru girilmesini ve faturanın gerçek konteyner boyutuna göre hesaplanmasını istiyorum
     . Kabul kriteri
     - Sisteme girilen konteyner boyutu , rezervasyon belgesindeki konteyner bilgisiyle karşılaştırılmalıdır. Uyuşma olmuyorsa sistem uyarı vermelidir 
-    ---
+
+ ---
 **Kullanıcı hikayesi 4:** Muhasebe sorumlusu olarak faturadaki taşıma ücretinin onaylanmış navlun teklifi veya taşıma tarifesiyle karşılaştırılmasını isitiyorum
       . Kabul kriterleri
       - Faturadaki taşıma ücreti, anlaşmalı fiyat tarifesi ve taşıma kayıtlarıyla karşılaştırılımalıdır
