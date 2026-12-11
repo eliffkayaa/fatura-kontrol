@@ -58,6 +58,46 @@ function sayiyaCevir(deger) {
     return Number(metin.replace(/\./g, "").replace(",", "."));
 }
 
+function mukerrerKontrolEt(faturalar) {
+    const hatalar = [];
+    const ikiliKontroller = new Set();
+    const konteynerIkilileri = new Set();
+
+    faturalar.forEach((fatura, index) => {
+        faturalar.slice(index + 1).forEach(digerFatura => {
+            if (fatura.gonderen_firma === digerFatura.gonderen_firma &&
+                fatura.fatura_no === digerFatura.fatura_no) {
+                const anahtarDegeri = `${fatura.gonderen_firma}|${fatura.fatura_no}`;
+                if (!ikiliKontroller.has(anahtarDegeri)) {
+                    hatalar.push({
+                        fatura_no: fatura.fatura_no,
+                        kural_adi: "Mükerrer fatura",
+                        beklenen_deger: "Aynı firma ve fatura numarası tek kayıt olmalı",
+                        gerceklesen_deger: `${fatura.gonderen_firma} / ${fatura.fatura_no} tekrar ediyor`
+                    });
+                    ikiliKontroller.add(anahtarDegeri);
+                }
+            }
+            if (fatura.konteyner_no && fatura.konteyner_no === digerFatura.konteyner_no &&
+                fatura.fatura_no !== digerFatura.fatura_no) {
+                const faturaNumaralari = [fatura.fatura_no, digerFatura.fatura_no].sort();
+                const konteynerAnahtari = JSON.stringify([fatura.konteyner_no, ...faturaNumaralari]);
+                if (!konteynerIkilileri.has(konteynerAnahtari)) {
+                    hatalar.push({
+                        fatura_no: fatura.fatura_no,
+                        kural_adi: "Olası mükerrer konteyner",
+                        beklenen_deger: "Konteyner farklı fatura numaralarında kullanılmamalı",
+                        gerceklesen_deger: `${fatura.konteyner_no}: ${faturaNumaralari[0]} ve ${faturaNumaralari[1]}`
+                    });
+                    konteynerIkilileri.add(konteynerAnahtari);
+                }
+            }
+        });
+    });
+
+    return hatalar;
+}
+
 function fiyatKontrolEt(faturalar, kurallar) {
     const hatalar = [];
     const hataEkle = (fatura, kuralAdi, beklenen, gerceklesen) => {
@@ -70,6 +110,20 @@ function fiyatKontrolEt(faturalar, kurallar) {
     };
 
     faturalar.forEach(fatura => {
+        const konteynerKurallari = kurallar.filter(kayit =>
+            anahtar(kayit.firma_adi) === anahtar(fatura.gonderen_firma) &&
+            anahtar(kayit.tasima_turu) === anahtar(fatura.tasima_turu)
+        );
+
+        if (anahtar(fatura.tasima_turu) === anahtar("Deniz") &&
+            konteynerKurallari.length > 0 &&
+            !konteynerKurallari.some(kayit =>
+                anahtar(kayit.konteyner_boyutu) === anahtar(fatura.konteyner_boyutu)
+            )) {
+            hataEkle(fatura, "Konteyner boyutu", "Fiyat listesinde tanımlı konteyner boyutu", fatura.konteyner_boyutu);
+            return;
+        }
+
         const kural = kurallar.find(kayit =>
             anahtar(kayit.firma_adi) === anahtar(fatura.gonderen_firma) &&
             anahtar(kayit.tasima_turu) === anahtar(fatura.tasima_turu) &&
@@ -108,8 +162,36 @@ function fiyatKontrolEt(faturalar, kurallar) {
                 hataEkle(fatura, kontrol.ad, beklenen, gerceklesen);
             }
         });
+
+        const tasimaUcreti = sayiyaCevir(fatura.faturadaki_tasima_ucreti);
+        const ekUcret = sayiyaCevir(fatura.faturadaki_ek_ucret);
+        const beklenenKdvOrani = sayiyaCevir(kural.beklenen_kdv_orani);
+        const kdvTutari = sayiyaCevir(fatura.kdv_tutari);
+        const faturaToplami = sayiyaCevir(fatura.fatura_toplami);
+        const matrah = tasimaUcreti + ekUcret;
+        const beklenenKdvTutari = matrah * beklenenKdvOrani / 100;
+        const beklenenToplam = matrah + kdvTutari;
+
+        if (!Number.isFinite(beklenenKdvTutari) || !Number.isFinite(kdvTutari)) {
+            hataEkle(fatura, "KDV tutarı", beklenenKdvTutari, fatura.kdv_tutari);
+        } else if (Math.abs(kdvTutari - beklenenKdvTutari) > TOLERANS) {
+            hataEkle(fatura, "KDV tutarı", beklenenKdvTutari, kdvTutari);
+        }
+
+        if (!Number.isFinite(beklenenToplam) || !Number.isFinite(faturaToplami)) {
+            hataEkle(fatura, "Fatura toplamı", beklenenToplam, fatura.fatura_toplami);
+        } else if (Math.abs(faturaToplami - beklenenToplam) > TOLERANS) {
+            hataEkle(fatura, "Fatura toplamı", beklenenToplam, faturaToplami);
+        }
     });
 
+    return hatalar;
+}
+
+function tumKontrolleriCalistir(faturalar, kurallar) {
+    const hatalar = [];
+    hatalar.push(...mukerrerKontrolEt(faturalar));
+    hatalar.push(...fiyatKontrolEt(faturalar, kurallar));
     return hatalar;
 }
 
@@ -125,28 +207,9 @@ Promise.all([
 ]).then(([faturaMetni, kuralMetni]) => {
     const faturalar = csvOku(faturaMetni);
     const kurallar = csvOku(kuralMetni);
-    const ikiliKontroller = new Set();
-
-    faturalar.forEach((fatura, index) => {
-        faturalar.slice(index + 1).forEach(digerFatura => {
-            if (fatura.gonderen_firma === digerFatura.gonderen_firma &&
-                fatura.fatura_no === digerFatura.fatura_no) {
-                const anahtarDegeri = `${fatura.gonderen_firma}|${fatura.fatura_no}`;
-                if (!ikiliKontroller.has(anahtarDegeri)) {
-                    console.warn("Mükerrer fatura bulundu:", fatura.fatura_no, fatura.gonderen_firma);
-                    ikiliKontroller.add(anahtarDegeri);
-                }
-            }
-            if (fatura.konteyner_no && fatura.konteyner_no === digerFatura.konteyner_no &&
-                fatura.fatura_no !== digerFatura.fatura_no) {
-                console.warn("Olası mükerrer konteyner:", fatura.konteyner_no, fatura.fatura_no, digerFatura.fatura_no);
-            }
-        });
-    });
-
-    const hatalar = fiyatKontrolEt(faturalar, kurallar);
-    console.log("Fatura fiyat kontrolü hataları:", hatalar);
-    console.log(`Kontrol tamamlandı: ${faturalar.length} fatura, ${hatalar.length} fiyat hatası (tolerans: ${TOLERANS} TL).`);
+    const hatalar = tumKontrolleriCalistir(faturalar, kurallar);
+    console.log("Fatura kontrolü bulguları:", hatalar);
+    console.log(`Kontrol tamamlandı: ${faturalar.length} fatura, ${hatalar.length} toplam bulgu (tolerans: ${TOLERANS} TL).`);
 }).catch(hata => {
     console.error("CSV dosyaları okunamadı veya kontrol sırasında hata oluştu:", hata);
 });

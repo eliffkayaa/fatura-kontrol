@@ -81,5 +81,21 @@
   - Paydaş görüşmesi için sorular hazırlandı.
   - Sorular mevcut süreç, hatalar ve hataların zararları olmak üzere üç gruba ayrıldı.
 
-    
+## Ölçüm Sonuçları
+
+Son testte 20 fatura kaydı kontrol edildi. Aşağıdaki sayılar, `beklenen-hatalar.md` içindeki beklenen bulgular ile JavaScript programının ürettiği bulguların karşılaştırmasıdır.
+
+| Kontrol kuralı | Beklenen hata sayısı | Bulunan hata sayısı |
+|---|---:|---:|
+| Mükerrer fatura | 1 | 1 |
+| Olası mükerrer konteyner | 1 | 1 |
+| Konteyner boyutu | 1 | 1 |
+| Taşıma ücreti | 1 | 1 |
+| Ek ücret | 1 | 1 |
+| KDV oranı | 1 | 1 |
+| KDV tutarı | 1 | 1 |
+| Fatura toplamı | 1 | 1 |
+| **Toplam bulgu** | **8** | **8** |
+
+F005'te geçersiz konteyner boyutu bulunduğundan fiyat karşılaştırmaları atlanır; bu nedenle ayrıca “Fiyat kuralı bulunamadı” bulgusu beklenmez. Son testte beklenen ve bulunan bulgu sayıları birbiriyle uyuşmuştur.
   
