@@ -49,8 +49,13 @@ function anahtar(deger) {
 }
 
 function sayiyaCevir(deger) {
-    if (deger === undefined || deger === null || deger.trim() === "") return NaN;
-    return Number(deger.trim().replace(",", "."));
+    if (deger === undefined || deger === null) return NaN;
+
+    const metin = String(deger).trim();
+    if (metin === "") return NaN;
+
+    // Türkçe biçimde nokta binlik, virgül ondalık ayıracıdır.
+    return Number(metin.replace(/\./g, "").replace(",", "."));
 }
 
 function fiyatKontrolEt(faturalar, kurallar) {
@@ -68,7 +73,7 @@ function fiyatKontrolEt(faturalar, kurallar) {
         const kural = kurallar.find(kayit =>
             anahtar(kayit.firma_adi) === anahtar(fatura.gonderen_firma) &&
             anahtar(kayit.tasima_turu) === anahtar(fatura.tasima_turu) &&
-            (fatura.tasima_turu !== "Deniz" ||
+            (anahtar(fatura.tasima_turu) !== anahtar("Deniz") ||
                 anahtar(kayit.konteyner_boyutu) === anahtar(fatura.konteyner_boyutu))
         );
 
