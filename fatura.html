@@ -1,1 +1,153 @@
-<script src="fatura-kontrol.js"></script>   
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f7fb">
+    <title>Fatura Kontrolü</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #172b4d;
+            background: #f4f7fb;
+            font-synthesis: none;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            padding: 48px 20px;
+            background: radial-gradient(circle at top right, #e5efff 0, transparent 35%), #f4f7fb;
+        }
+
+        main { width: min(760px, 100%); margin: 0 auto; }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: #526987;
+            font-size: .75rem;
+            font-weight: 750;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        h1 { margin: 0; color: #102a43; font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -.045em; }
+        .intro { max-width: 620px; margin: 14px 0 28px; color: #52657d; font-size: 1.02rem; line-height: 1.65; }
+
+        .card {
+            padding: clamp(20px, 5vw, 32px);
+            border: 1px solid #e1e8f0;
+            border-radius: 20px;
+            background: #fff;
+            box-shadow: 0 18px 50px rgb(31 55 83 / 8%);
+        }
+
+        label { display: block; margin-bottom: 10px; color: #243b53; font-size: .92rem; font-weight: 700; }
+
+        input[type="file"] {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: 1px dashed #9fb3c8;
+            border-radius: 12px;
+            background: #f8fbff;
+            color: #334e68;
+        }
+
+        input[type="file"]::file-selector-button {
+            margin-right: 14px;
+            padding: 9px 13px;
+            border: 0;
+            border-radius: 8px;
+            background: #e6efff;
+            color: #174ea6;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .hint { margin: 9px 0 0; color: #627d98; font-size: .86rem; line-height: 1.5; }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 13px 18px;
+            border: 0;
+            border-radius: 11px;
+            background: #1769d2;
+            color: #fff;
+            font: inherit;
+            font-weight: 750;
+            cursor: pointer;
+            transition: background .15s ease, transform .15s ease;
+        }
+
+        button:hover:not(:disabled) { transform: translateY(-1px); background: #1058b6; }
+        button:focus-visible, input:focus-visible { outline: 3px solid #9bc2ff; outline-offset: 3px; }
+        button:disabled { background: #9aacc0; cursor: wait; }
+
+        .status { min-height: 24px; margin: 16px 0 0; color: #52657d; font-size: .92rem; line-height: 1.5; }
+        .status[data-kind="error"] { color: #b42318; }
+        .status[data-kind="success"] { color: #18794e; }
+
+        .results { margin-top: 22px; }
+        .results[hidden] { display: none; }
+        .summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: #f1f6fc;
+            color: #334e68;
+        }
+
+        .summary strong { color: #102a43; }
+        .badge { padding: 5px 10px; border-radius: 999px; background: #e3f5eb; color: #18794e; font-size: .82rem; font-weight: 750; }
+        .badge.has-findings { background: #fff0d6; color: #9a5b00; }
+
+        .findings { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+        .finding { padding: 15px 16px; border: 1px solid #e4eaf1; border-left: 4px solid #e0a12e; border-radius: 11px; background: #fff; }
+        .finding h3 { margin: 0 0 8px; color: #243b53; font-size: .98rem; }
+        .finding p { margin: 4px 0; color: #52657d; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
+        .finding b { color: #334e68; }
+
+        @media (max-width: 520px) {
+            body { padding: 30px 14px; }
+            .summary { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+    <script src="fatura-kontrol.js" defer></script>
+</head>
+<body>
+    <main>
+        <p class="eyebrow">GUEM Lojistik · Muhasebe</p>
+        <h1>Fatura kontrolü</h1>
+        <p class="intro">Fatura CSV dosyanı yükle. Sistem, faturaları anlaşmalı fiyat listesiyle karşılaştırsın ve olası tutarsızlıkları burada göstersin.</p>
+
+        <section class="card" aria-labelledby="upload-title">
+            <h2 id="upload-title">Faturalarını kontrol et</h2>
+            <form id="invoice-form">
+                <label for="invoice-file">Faturalar CSV dosyası</label>
+                <input id="invoice-file" name="invoice-file" type="file" accept=".csv,text/csv" required>
+                <p class="hint">Fatura kayıtlarını içeren CSV dosyasını seç. Fiyat karşılaştırma listesi proje dosyalarından otomatik okunur.</p>
+                <button id="check-button" type="submit">Faturaları kontrol et</button>
+            </form>
+            <p id="status" class="status" role="status" aria-live="polite">Kontrole başlamak için bir CSV dosyası seç.</p>
+
+            <section id="results" class="results" aria-labelledby="results-title" hidden>
+                <h2 id="results-title">Kontrol sonuçları</h2>
+                <div id="summary" class="summary"></div>
+                <ul id="findings" class="findings"></ul>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

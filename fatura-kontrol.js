@@ -201,21 +201,128 @@ function tumKontrolleriCalistir(faturalar, kurallar) {
     return hatalar;
 }
 
-Promise.all([
-    fetch("faturalar.csv").then(response => {
-        if (!response.ok) throw new Error(`faturalar.csv okunamadı (${response.status})`);
-        return response.text();
-    }),
-    fetch("karsilastirma.csv").then(response => {
-        if (!response.ok) throw new Error(`karsilastirma.csv okunamadı (${response.status})`);
-        return response.text();
-    })
-]).then(([faturaMetni, kuralMetni]) => {
-    const faturalar = csvOku(faturaMetni);
-    const kurallar = csvOku(kuralMetni);
-    const hatalar = tumKontrolleriCalistir(faturalar, kurallar);
-    console.log("Fatura kontrolü bulguları:", hatalar);
-    console.log(`Kontrol tamamlandı: ${faturalar.length} fatura, ${hatalar.length} toplam bulgu (tolerans: ${TOLERANS} TL).`);
-}).catch(hata => {
-    console.error("CSV dosyaları okunamadı veya kontrol sırasında hata oluştu:", hata);
+const faturaSutunlari = [
+    "fatura_no",
+    "gonderen_firma",
+    "tasima_turu",
+    "konteyner_no",
+    "konteyner_boyutu",
+    "faturadaki_tasima_ucreti",
+    "faturadaki_ek_ucret",
+    "kdv_orani",
+    "kdv_tutari",
+    "fatura_toplami"
+];
+
+const faturaFormu = document.querySelector("#invoice-form");
+const faturaDosyaAlani = document.querySelector("#invoice-file");
+const kontrolDugmesi = document.querySelector("#check-button");
+const durumAlani = document.querySelector("#status");
+const sonucBolumu = document.querySelector("#results");
+const ozetAlani = document.querySelector("#summary");
+const bulguListesi = document.querySelector("#findings");
+
+function durumGoster(mesaj, tur = "") {
+    durumAlani.textContent = mesaj;
+    durumAlani.dataset.kind = tur;
+}
+
+function degeriGoster(deger) {
+    if (deger === undefined || deger === null || deger === "") return "—";
+    if (typeof deger === "number" && Number.isFinite(deger)) {
+        return new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 }).format(deger);
+    }
+    return String(deger);
+}
+
+function sonuclariGoster(faturalar, hatalar) {
+    ozetAlani.replaceChildren();
+    bulguListesi.replaceChildren();
+
+    const sayac = document.createElement("strong");
+    sayac.textContent = `${faturalar.length} fatura kontrol edildi`;
+    const rozet = document.createElement("span");
+    rozet.className = hatalar.length === 0 ? "badge" : "badge has-findings";
+    rozet.textContent = `${hatalar.length} bulgu`;
+    ozetAlani.append(sayac, rozet);
+
+    hatalar.forEach(hata => {
+        const oge = document.createElement("li");
+        oge.className = "finding";
+
+        const baslik = document.createElement("h3");
+        baslik.textContent = `${hata.kural_adi} · ${hata.fatura_no || "Fatura numarası yok"}`;
+        const beklenen = document.createElement("p");
+        const beklenenEtiketi = document.createElement("b");
+        beklenenEtiketi.textContent = "Beklenen: ";
+        beklenen.append(beklenenEtiketi, document.createTextNode(degeriGoster(hata.beklenen_deger)));
+        const gerceklesen = document.createElement("p");
+        const gerceklesenEtiketi = document.createElement("b");
+        gerceklesenEtiketi.textContent = "Gerçekleşen: ";
+        gerceklesen.append(gerceklesenEtiketi, document.createTextNode(degeriGoster(hata.gerceklesen_deger)));
+
+        oge.append(baslik, beklenen, gerceklesen);
+        bulguListesi.append(oge);
+    });
+
+    sonucBolumu.hidden = false;
+}
+
+faturaFormu.addEventListener("submit", async olay => {
+    olay.preventDefault();
+    const dosya = faturaDosyaAlani.files[0];
+
+    if (!dosya) {
+        durumGoster("Lütfen faturalarınızı içeren bir CSV dosyası seç.", "error");
+        faturaDosyaAlani.focus();
+        return;
+    }
+
+    if (!dosya.name.toLocaleLowerCase("tr-TR").endsWith(".csv")) {
+        durumGoster("Seçilen dosya CSV değil. Lütfen faturalarınızı içeren .csv dosyasını seç.", "error");
+        faturaDosyaAlani.focus();
+        return;
+    }
+
+    kontrolDugmesi.disabled = true;
+    sonucBolumu.hidden = true;
+    durumGoster("Dosyalar okunuyor ve faturalar kontrol ediliyor…");
+
+    try {
+        const [faturaMetni, kuralYaniti] = await Promise.all([
+            dosya.text(),
+            fetch("karsilastirma.csv").then(response => {
+                if (!response.ok) throw new Error(`karsilastirma.csv okunamadı (${response.status})`);
+                return response.text();
+            })
+        ]);
+
+        const faturalar = csvOku(faturaMetni);
+        if (faturalar.length === 0) {
+            throw new Error("Dosyada okunabilir fatura satırı bulunamadı. CSV dosyasının boş olmadığını ve başlık satırı içerdiğini kontrol et.");
+        }
+
+        const mevcutSutunlar = Object.keys(faturalar[0]);
+        const eksikSutunlar = faturaSutunlari.filter(sutun => !mevcutSutunlar.includes(sutun));
+        if (eksikSutunlar.length > 0) {
+            throw new Error(`Seçilen dosya faturalar CSV'si gibi görünmüyor. Eksik sütunlar: ${eksikSutunlar.join(", ")}`);
+        }
+
+        const kurallar = csvOku(kuralYaniti);
+        if (kurallar.length === 0) {
+            throw new Error("karsilastirma.csv içinde okunabilir fiyat kuralı bulunamadı.");
+        }
+
+        const hatalar = tumKontrolleriCalistir(faturalar, kurallar);
+        sonuclariGoster(faturalar, hatalar);
+        durumGoster("Kontrol tamamlandı.", "success");
+        console.log("Fatura kontrolü bulguları:", hatalar);
+        console.log(`Kontrol tamamlandı: ${faturalar.length} fatura, ${hatalar.length} toplam bulgu (tolerans: ${TOLERANS} TL).`);
+    } catch (hata) {
+        sonucBolumu.hidden = true;
+        durumGoster(hata.message || "Dosyalar okunurken beklenmeyen bir hata oluştu.", "error");
+        console.error("Fatura kontrolü yapılamadı:", hata);
+    } finally {
+        kontrolDugmesi.disabled = false;
+    }
 });
