@@ -34,7 +34,9 @@
 ## Gereksinimler
 **Kullanıcı hikayesi 1:** Muhasebe sorumlusu olarak aynı faturanın sistemde iki kez ödenmesini istemiyorum.
 . Kabul kriteri
-- Aynı fatura numarasıyla sisteme gelen ikinci fatura mükerrer fatura olarak işaretlenir. Böylece sistemde tekrarlanma olmaz
+- Aynı firma ve aynı fatura numarasıyla sisteme gelen ikinci fatura mükerrer fatura olarak işaretlenmelidir. Böylece sistemde tekrarlanma olmaz
+- Fatura numarası aynı ancak firma farklıysa mükerrer uyarısı verilmemelidir.
+- Aynı firmadan farklı konteynerlere ait farklı faturalar mükerrer sayılmamalıdır.
 ---
 **Kullanıcı hikayesi 2:** Muhasebe sorumlusu olarak faturalarda yer alan ek ücretlerin (bekleme ücreti, yakıt farkı, elleçleme ücreti vb.) doğru ve eksiksiz girildiğini otomatik olarak kontrol edilmesini istiyorum. Böylece hatalı ücretlendirilmelerin önüne geçebilirim
   . Kabuk kriterleri
@@ -83,19 +85,21 @@
 
 ## Ölçüm Sonuçları
 
-Son testte 20 fatura kaydı kontrol edildi. Aşağıdaki sayılar, `beklenen-hatalar.md` içindeki beklenen bulgular ile JavaScript programının ürettiği bulguların karşılaştırmasıdır.
+Son testte 24 fatura kaydı kontrol edildi. Aşağıdaki sayılar, `beklenen-hatalar.md` içindeki beklenen bulgular ile JavaScript programının ürettiği bulguların karşılaştırmasıdır. Tolerans 1 TL'dir.
 
-| Kontrol kuralı | Beklenen hata sayısı | Bulunan hata sayısı |
-|---|---:|---:|
-| Mükerrer fatura | 1 | 1 |
-| Olası mükerrer konteyner | 1 | 1 |
-| Konteyner boyutu | 1 | 1 |
-| Taşıma ücreti | 1 | 1 |
-| Ek ücret | 1 | 1 |
-| KDV oranı | 1 | 1 |
-| KDV tutarı | 1 | 1 |
-| Fatura toplamı | 1 | 1 |
-| **Toplam bulgu** | **8** | **8** |
+| Kontrol kuralı | Beklenen hata sayısı | Bulunan hata sayısı | Eksik | Fazla |
+|---|---:|---:|---:|---:|
+| Olası mükerrer konteyner | 1 | 1 | 0 | 0 |
+| Mükerrer fatura | 1 | 1 | 0 | 0 |
+| Konteyner boyutu | 1 | 1 | 0 | 0 |
+| Taşıma ücreti | 1 | 1 | 0 | 0 |
+| Ek ücret | 1 | 1 | 0 | 0 |
+| KDV oranı | 1 | 1 | 0 | 0 |
+| KDV tutarı | 1 | 1 | 0 | 0 |
+| Fatura toplamı | 1 | 1 | 0 | 0 |
+| **Toplam bulgu** | **8** | **8** | **0** | **0** |
 
 F005'te geçersiz konteyner boyutu bulunduğundan fiyat karşılaştırmaları atlanır; bu nedenle ayrıca “Fiyat kuralı bulunamadı” bulgusu beklenmez. Son testte beklenen ve bulunan bulgu sayıları birbiriyle uyuşmuştur.
+
+24 fatura kontrol edilmiş ve beklenen 8 bulgunun tamamı bulunmuştur. Üç tuzak testi yanlış alarm üretmemiştir: farklı firmalardaki aynı fatura numarası mükerrer sayılmamış, aynı firmaya ait farklı fatura numaraları ve farklı konteynerler mükerrer sayılmamış, F021'deki 0,50 TL fark ise 1 TL tolerans içinde kaldığı için hata sayılmamıştır.
   

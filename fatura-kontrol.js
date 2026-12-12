@@ -54,8 +54,14 @@ function sayiyaCevir(deger) {
     const metin = String(deger).trim();
     if (metin === "") return NaN;
 
-    // Türkçe biçimde nokta binlik, virgül ondalık ayıracıdır.
-    return Number(metin.replace(/\./g, "").replace(",", "."));
+    // Virgül varsa Türkçe biçimde nokta binlik, virgül ondalık ayıracıdır.
+    if (metin.includes(",")) {
+        return Number(metin.replace(/\./g, "").replace(",", "."));
+    }
+
+    // Virgülsüz biçimde sondaki 1-2 basamağı ondalık, 3 basamağı binlik kabul et.
+    if (/\.\d{1,2}$/.test(metin)) return Number(metin);
+    return Number(metin.replace(/\./g, ""));
 }
 
 function mukerrerKontrolEt(faturalar) {
