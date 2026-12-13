@@ -24,7 +24,7 @@
             background: radial-gradient(circle at top right, #e5efff 0, transparent 35%), #f4f7fb;
         }
 
-        main { width: min(760px, 100%); margin: 0 auto; }
+        main { width: min(1120px, 100%); margin: 0 auto; }
 
         .eyebrow {
             margin: 0 0 10px;
@@ -107,21 +107,39 @@
             border-radius: 12px;
             background: #f1f6fc;
             color: #334e68;
+            border: 1px solid #e1eaf5;
         }
 
         .summary strong { color: #102a43; }
         .badge { padding: 5px 10px; border-radius: 999px; background: #e3f5eb; color: #18794e; font-size: .82rem; font-weight: 750; }
         .badge.has-findings { background: #fff0d6; color: #9a5b00; }
 
-        .findings { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-        .finding { padding: 15px 16px; border: 1px solid #e4eaf1; border-left: 4px solid #e0a12e; border-radius: 11px; background: #fff; }
-        .finding h3 { margin: 0 0 8px; color: #243b53; font-size: .98rem; }
-        .finding p { margin: 4px 0; color: #52657d; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
-        .finding b { color: #334e68; }
+        .table-scroll { width: 100%; overflow-x: auto; border: 1px solid #dce6f1; border-radius: 12px; background: #fff; }
+        .findings { width: 100%; min-width: 820px; margin: 0; border-collapse: separate; border-spacing: 0; color: #334e68; font-size: .92rem; }
+        .findings th, .findings td { padding: 16px 18px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+        .findings th { background: #edf4fc; color: #173b68; font-size: .82rem; font-weight: 750; letter-spacing: .025em; }
+        .findings th:first-child { border-top-left-radius: 11px; }
+        .findings th:last-child { border-top-right-radius: 11px; }
+        .findings tbody td { border-top: 1px solid #e5ecf4; line-height: 1.55; }
+        .findings tbody tr:nth-child(even) { background: #f9fbfe; }
+        .findings tbody tr:hover { background: #f1f7ff; }
+        .findings th:nth-child(1), .findings td:nth-child(1) { min-width: 130px; }
+        .findings th:nth-child(2), .findings td:nth-child(2) { min-width: 170px; }
+        .findings th:nth-child(3), .findings td:nth-child(3) { min-width: 190px; }
+        .findings th:nth-child(4), .findings td:nth-child(4),
+        .findings th:nth-child(5), .findings td:nth-child(5) { min-width: 165px; }
+        .findings td:nth-child(4), .findings td:nth-child(5) { color: #174ea6; font-variant-numeric: tabular-nums; }
+        .findings td:nth-child(4) { background: rgb(237 244 252 / 55%); }
+        .findings td[colspan] { padding: 22px; text-align: center; color: #18794e; }
+        .filter-bar { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(190px, .65fr); gap: 12px; margin: 0 0 14px; }
+        .filter-bar input, .filter-bar select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #cbd8e6; border-radius: 10px; background: #fff; color: #243b53; font: inherit; }
+        .filter-bar input:focus-visible, .filter-bar select:focus-visible { outline: 3px solid #9bc2ff; outline-offset: 2px; }
+        .filter-count { margin: -4px 0 12px; color: #627d98; font-size: .85rem; }
 
         @media (max-width: 520px) {
             body { padding: 30px 14px; }
             .summary { align-items: flex-start; flex-direction: column; }
+            .filter-bar { grid-template-columns: 1fr; }
         }
     </style>
     <script src="fatura-kontrol.js" defer></script>
@@ -145,7 +163,27 @@
             <section id="results" class="results" aria-labelledby="results-title" hidden>
                 <h2 id="results-title">Kontrol sonuçları</h2>
                 <div id="summary" class="summary"></div>
-                <ul id="findings" class="findings"></ul>
+                <div class="filter-bar" aria-label="Bulgu filtreleri">
+                    <input id="finding-search" type="search" placeholder="Fatura no, firma veya hata ara" aria-label="Fatura no, firma veya hata türüne göre ara">
+                    <select id="finding-type" aria-label="Hata türüne göre filtrele">
+                        <option value="">Tüm hata türleri</option>
+                    </select>
+                </div>
+                <p id="filter-count" class="filter-count" aria-live="polite"></p>
+                <div class="table-scroll" role="region" aria-label="Fatura kontrol bulguları" tabindex="0">
+                <table id="findings" class="findings">
+                    <thead>
+                        <tr>
+                            <th>Fatura No</th>
+                            <th>Firma</th>
+                            <th>Hata Türü</th>
+                            <th>Beklenen Değer</th>
+                            <th>Gerçekleşen Değer</th>
+                        </tr>
+                    </thead>
+                    <tbody id="findings-body"></tbody>
+                </table>
+                </div>
             </section>
         </section>
     </main>

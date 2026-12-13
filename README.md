@@ -20,7 +20,7 @@
   - Yasal itiraz süresinin takibi kolaylaşacaktır
   - Manuel kontrol sistemi en aza düşürülerek çalışanlara kolaylık ve vakit kazandıracaktır
 ## 6. Riskler
-- `karsilastirma.csv` dosyasını proje kapsamında ben hazırladım. Gerçek hayatta bu fiyat listesi hangi departmandan temin edilecek? Güncel fiyatları kim hazırlayacak ve kim güncelleyecek?
+- `karsilastirma.csv` dosyasını şimdilik örnek verilerle tarafımdan hazırlanmıştır. Gerçek kullanımda anlaşmalı firmalardan alınan güncel fiyatlar satın alma veya operasyon departmanı tarafından muhasebe sorumlusuna iletilecektir. Muhasebe sorumlusu bu fiyat listesini kontrol ederek fatura denetiminde kullanacaktır. 
 
 **Öngörülen çözüm:** Fiyat listesinin satın alma ve operasyon departmanlarından temin edilmesi, yetkili kişiler tarafından güncellenmesi ve muhasebenin ortak bir sistem üzerinden bu listeye erişmesi planlanmaktadır. Bu süreç şirketle görüşülerek netleştirilmelidir.
 
@@ -61,6 +61,7 @@
     - Faturadaki oranlar kontrol edilmelidir.
     - Uygulanan tevkifat oranı, Gelir İdaresi Başkanlığı'nın güncel KDV Genel Uygulama Tebliği ve ilgili mevzuat hükümleriyle karşılaştırılmalıdır
     - Tevkifat uygulanması gereken işlem türü belirlenmelidir. Faturaya girilen tevkifat oranı ilgili işlem türü için geçerli oranla uyuşmuyorsa sistem uyarı vermelidir.
+---
         
 
 # SÖZLÜK

@@ -220,7 +220,32 @@ const kontrolDugmesi = document.querySelector("#check-button");
 const durumAlani = document.querySelector("#status");
 const sonucBolumu = document.querySelector("#results");
 const ozetAlani = document.querySelector("#summary");
-const bulguListesi = document.querySelector("#findings");
+const bulguListesi = document.querySelector("#findings-body");
+const bulguAramaAlani = document.querySelector("#finding-search");
+const hataTuruFiltresi = document.querySelector("#finding-type");
+const filtreSayaci = document.querySelector("#filter-count");
+
+function bulgulariFiltrele() {
+    const arama = bulguAramaAlani.value.trim().toLocaleLowerCase("tr-TR");
+    const hataTuru = hataTuruFiltresi.value;
+    const satirlar = [...bulguListesi.querySelectorAll("tr")];
+    let gorunen = 0;
+
+    satirlar.forEach(satir => {
+        const hucreler = [...satir.cells];
+        const tumMetin = satir.textContent.toLocaleLowerCase("tr-TR");
+        const turEslesiyor = !hataTuru || hucreler[2]?.textContent === hataTuru;
+        const aramaEslesiyor = !arama || tumMetin.includes(arama);
+        const eslesiyor = hucreler.length > 1 && turEslesiyor && aramaEslesiyor;
+        satir.hidden = !eslesiyor;
+        if (eslesiyor) gorunen += 1;
+    });
+
+    filtreSayaci.textContent = `${gorunen} / ${satirlar.length} bulgu gösteriliyor`;
+}
+
+bulguAramaAlani.addEventListener("input", bulgulariFiltrele);
+hataTuruFiltresi.addEventListener("change", bulgulariFiltrele);
 
 function durumGoster(mesaj, tur = "") {
     durumAlani.textContent = mesaj;
@@ -238,32 +263,73 @@ function degeriGoster(deger) {
 function sonuclariGoster(faturalar, hatalar) {
     ozetAlani.replaceChildren();
     bulguListesi.replaceChildren();
+    hataTuruFiltresi.replaceChildren();
+    const tumTurler = document.createElement("option");
+    tumTurler.value = "";
+    tumTurler.textContent = "Tüm hata türleri";
+    hataTuruFiltresi.appendChild(tumTurler);
+    bulguAramaAlani.value = "";
 
     const sayac = document.createElement("strong");
     sayac.textContent = `${faturalar.length} fatura kontrol edildi`;
     const rozet = document.createElement("span");
     rozet.className = hatalar.length === 0 ? "badge" : "badge has-findings";
-    rozet.textContent = `${hatalar.length} bulgu`;
+    const hataliFaturaSayisi = new Set(
+    hatalar.map(hata => hata.fatura_no)
+).size;
+
+rozet.textContent = `${hataliFaturaSayisi} hatalı fatura (${hatalar.length} bulgu)`;
     ozetAlani.append(sayac, rozet);
 
+    if (hatalar.length === 0) {
+    const satir = document.createElement("tr");
+    const hucre = document.createElement("td");
+
+    hucre.colSpan = 5;
+    hucre.textContent = "Hatalı fatura bulunamadı.";
+
+    satir.appendChild(hucre);
+    bulguListesi.appendChild(satir);
+
+    sonucBolumu.hidden = false;
+    return;
+}
+
     hatalar.forEach(hata => {
-        const oge = document.createElement("li");
-        oge.className = "finding";
+    const satir = document.createElement("tr");
 
-        const baslik = document.createElement("h3");
-        baslik.textContent = `${hata.kural_adi} · ${hata.fatura_no || "Fatura numarası yok"}`;
-        const beklenen = document.createElement("p");
-        const beklenenEtiketi = document.createElement("b");
-        beklenenEtiketi.textContent = "Beklenen: ";
-        beklenen.append(beklenenEtiketi, document.createTextNode(degeriGoster(hata.beklenen_deger)));
-        const gerceklesen = document.createElement("p");
-        const gerceklesenEtiketi = document.createElement("b");
-        gerceklesenEtiketi.textContent = "Gerçekleşen: ";
-        gerceklesen.append(gerceklesenEtiketi, document.createTextNode(degeriGoster(hata.gerceklesen_deger)));
+    const ilgiliFatura = faturalar.find(
+        fatura => fatura.fatura_no === hata.fatura_no
+    );
 
-        oge.append(baslik, beklenen, gerceklesen);
-        bulguListesi.append(oge);
+    const degerler = [
+        hata.fatura_no || "Belirtilmedi",
+        ilgiliFatura?.gonderen_firma || "Belirtilmedi",
+        hata.kural_adi,
+        degeriGoster(hata.beklenen_deger),
+        degeriGoster(hata.gerceklesen_deger)
+    ];
+
+    degerler.forEach(deger => {
+        const hucre = document.createElement("td");
+        hucre.textContent = deger;
+        satir.appendChild(hucre);
     });
+
+    bulguListesi.appendChild(satir);
+});
+
+    const hataTurleri = [...new Set(hatalar.map(hata => hata.kural_adi))].sort((a, b) =>
+        a.localeCompare(b, "tr-TR")
+    );
+    hataTurleri.forEach(tur => {
+        const secenek = document.createElement("option");
+        secenek.value = tur;
+        secenek.textContent = tur;
+        hataTuruFiltresi.appendChild(secenek);
+    });
+    bulgulariFiltrele();
+
 
     sonucBolumu.hidden = false;
 }
