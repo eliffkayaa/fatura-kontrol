@@ -77,6 +77,7 @@ function mukerrerKontrolEt(faturalar) {
                 if (!ikiliKontroller.has(anahtarDegeri)) {
                     hatalar.push({
                         fatura_no: fatura.fatura_no,
+                        gonderen_firma: fatura.gonderen_firma,
                         kural_adi: "Mükerrer fatura",
                         beklenen_deger: "Aynı firma ve fatura numarası tek kayıt olmalı",
                         gerceklesen_deger: `${fatura.gonderen_firma} / ${fatura.fatura_no} tekrar ediyor`
@@ -91,6 +92,7 @@ function mukerrerKontrolEt(faturalar) {
                 if (!konteynerIkilileri.has(konteynerAnahtari)) {
                     hatalar.push({
                         fatura_no: fatura.fatura_no,
+                        gonderen_firma: fatura.gonderen_firma,
                         kural_adi: "Olası mükerrer konteyner",
                         beklenen_deger: "Konteyner farklı fatura numaralarında kullanılmamalı",
                         gerceklesen_deger: `${fatura.konteyner_no}: ${faturaNumaralari[0]} ve ${faturaNumaralari[1]}`
@@ -109,6 +111,7 @@ function fiyatKontrolEt(faturalar, kurallar) {
     const hataEkle = (fatura, kuralAdi, beklenen, gerceklesen) => {
         hatalar.push({
             fatura_no: fatura.fatura_no,
+            gonderen_firma: fatura.gonderen_firma,
             kural_adi: kuralAdi,
             beklenen_deger: beklenen,
             gerceklesen_deger: gerceklesen
@@ -176,7 +179,7 @@ function fiyatKontrolEt(faturalar, kurallar) {
         const faturaToplami = sayiyaCevir(fatura.fatura_toplami);
         const matrah = tasimaUcreti + ekUcret;
         const beklenenKdvTutari = matrah * beklenenKdvOrani / 100;
-        const beklenenToplam = matrah + kdvTutari;
+        const beklenenToplam = matrah + beklenenKdvTutari;
 
         if (!Number.isFinite(beklenenKdvTutari) || !Number.isFinite(kdvTutari)) {
             hataEkle(fatura, "KDV tutarı", beklenenKdvTutari, fatura.kdv_tutari);
@@ -220,6 +223,9 @@ const kontrolDugmesi = document.querySelector("#check-button");
 const durumAlani = document.querySelector("#status");
 const sonucBolumu = document.querySelector("#results");
 const ozetAlani = document.querySelector("#summary");
+const bosSonucMesaji = document.querySelector("#empty-results");
+const bulguTablosuAlani = document.querySelector("#findings-container");
+const filtreAlani = document.querySelector(".filter-bar");
 const bulguListesi = document.querySelector("#findings-body");
 const bulguAramaAlani = document.querySelector("#finding-search");
 const hataTuruFiltresi = document.querySelector("#finding-type");
@@ -260,6 +266,24 @@ function degeriGoster(deger) {
     return String(deger);
 }
 
+function birimliDegeriGoster(deger, kuralAdi, farkMi = false) {
+    const sayi = sayiyaCevir(deger);
+    if (!Number.isFinite(sayi)) return degeriGoster(deger);
+
+    const bicimliSayi = degeriGoster(sayi);
+    if (kuralAdi === "KDV oranı") {
+        return farkMi ? `${bicimliSayi} yüzde puan` : `${bicimliSayi}%`;
+    }
+    return `${bicimliSayi} TL`;
+}
+
+function farkiGoster(beklenen, gerceklesen, kuralAdi) {
+    const beklenenSayi = sayiyaCevir(beklenen);
+    const gerceklesenSayi = sayiyaCevir(gerceklesen);
+    if (!Number.isFinite(beklenenSayi) || !Number.isFinite(gerceklesenSayi)) return "—";
+    return birimliDegeriGoster(gerceklesenSayi - beklenenSayi, kuralAdi, true);
+}
+
 function sonuclariGoster(faturalar, hatalar) {
     ozetAlani.replaceChildren();
     bulguListesi.replaceChildren();
@@ -282,32 +306,35 @@ rozet.textContent = `${hataliFaturaSayisi} hatalı fatura (${hatalar.length} bul
     ozetAlani.append(sayac, rozet);
 
     if (hatalar.length === 0) {
-    const satir = document.createElement("tr");
-    const hucre = document.createElement("td");
-
-    hucre.colSpan = 5;
-    hucre.textContent = "Hatalı fatura bulunamadı.";
-
-    satir.appendChild(hucre);
-    bulguListesi.appendChild(satir);
-
-    sonucBolumu.hidden = false;
-    return;
+        bosSonucMesaji.hidden = false;
+        bulguTablosuAlani.hidden = true;
+        filtreAlani.hidden = true;
+        filtreSayaci.hidden = true;
+        sonucBolumu.hidden = false;
+        return;
 }
+
+    bosSonucMesaji.hidden = true;
+    bulguTablosuAlani.hidden = false;
+    filtreAlani.hidden = false;
+    filtreSayaci.hidden = false;
 
     hatalar.forEach(hata => {
     const satir = document.createElement("tr");
 
     const ilgiliFatura = faturalar.find(
-        fatura => fatura.fatura_no === hata.fatura_no
+        fatura => fatura.fatura_no === hata.fatura_no &&
+            fatura.gonderen_firma === hata.gonderen_firma
     );
+    const faturaFirmasi = hata.gonderen_firma || ilgiliFatura?.gonderen_firma || "Firma belirtilmedi";
 
     const degerler = [
-        hata.fatura_no || "Belirtilmedi",
-        ilgiliFatura?.gonderen_firma || "Belirtilmedi",
+        `${hata.fatura_no || "Belirtilmedi"} (${faturaFirmasi})`,
+        faturaFirmasi,
         hata.kural_adi,
-        degeriGoster(hata.beklenen_deger),
-        degeriGoster(hata.gerceklesen_deger)
+        birimliDegeriGoster(hata.beklenen_deger, hata.kural_adi),
+        birimliDegeriGoster(hata.gerceklesen_deger, hata.kural_adi),
+        farkiGoster(hata.beklenen_deger, hata.gerceklesen_deger, hata.kural_adi)
     ];
 
     degerler.forEach(deger => {

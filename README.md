@@ -68,7 +68,7 @@
 # SÖZLÜK
 ## 1. Bir sevkiyatta kimlerden fatura gelir?
 
-- **Gemi hattı:** Deniz navlunu , THC yakıt veya diğer taşıma  ek hizmetleri için fatura gönderebilir.
+- **Gemi hattı:** Yükün deniz yoluyla taşınmasını sağlayan taşıyıcı firmadır.Deniz taşımacılığı hizmeti karşılığında navlun ücreti ve sözleşmeye bağlı ek hizmetler için şirkete fatura gönderir.
 - **Liman/terminal işletmesi:** Konteyner elleçleme, terminal, depolama gibi hizmetler için fatura gönderebilir.
 - **Yurt içi nakliyeci:** Konteynerin limana götürülmesi veya limandan alınarak  müşteriye taşınması için fatura gönderebilir.
 - **Diğer hizmet sağlayıcılar:** Gümrük müşaviri, depo veya sigorta şirketi gibi firmalar da hizmetlerine göre fatura gönderebilir.
@@ -98,10 +98,19 @@ Son testte 24 fatura kaydı kontrol edildi. Aşağıdaki sayılar, `beklenen-hat
 | Ek ücret | 1 | 1 | 0 | 0 |
 | KDV oranı | 1 | 1 | 0 | 0 |
 | KDV tutarı | 1 | 1 | 0 | 0 |
-| Fatura toplamı | 1 | 1 | 0 | 0 |
-| **Toplam bulgu** | **8** | **8** | **0** | **0** |
+| Fatura toplamı | 2 | 2 | 0 | 0 |
+| **Toplam bulgu** | **9** | **9** | **0** | **0** |
 
 F005'te geçersiz konteyner boyutu bulunduğundan fiyat karşılaştırmaları atlanır; bu nedenle ayrıca “Fiyat kuralı bulunamadı” bulgusu beklenmez. Son testte beklenen ve bulunan bulgu sayıları birbiriyle uyuşmuştur.
 
-24 fatura kontrol edilmiş ve beklenen 8 bulgunun tamamı bulunmuştur. Üç tuzak testi yanlış alarm üretmemiştir: farklı firmalardaki aynı fatura numarası mükerrer sayılmamış, aynı firmaya ait farklı fatura numaraları ve farklı konteynerler mükerrer sayılmamış, F021'deki 0,50 TL fark ise 1 TL tolerans içinde kaldığı için hata sayılmamıştır.
+24 fatura kontrol edilmiş ve beklenen 9 bulgunun tamamı bulunmuştur. Üç tuzak testi yanlış alarm üretmemiştir: farklı firmalardaki aynı fatura numarası mükerrer sayılmamış, aynı firmaya ait farklı fatura numaraları ve farklı konteynerler mükerrer sayılmamış, F021'deki 0,50 TL fark ise 1 TL tolerans içinde kaldığı için hata sayılmamıştır.
+
+Bu 24 kayıt `faturalar.csv` dosyasındadır. `faturalar-hatasiz-test.csv`, boş sonuç mesajını denemek için hazırlanmış ayrı bir test dosyasıdır ve 24 kayda dahil değildir.
+
+## Gizlilik ve Veri Güvenliği
+
+- Kullanıcının seçtiği fatura CSV dosyası, `fatura-kontrol.js` içinde `dosya.text()` ile okunur ve JavaScript ile tarayıcıda işlenir.
+- Kod incelemesinde fatura içeriğini harici bir sunucuya gönderen bir istek bulunmamıştır. Kod, fiyat kurallarını almak için ayrıca proje içindeki `karsilastirma.csv` dosyasını `fetch()` ile okur.
+- Fatura verilerinde firma adları, taşıma ücretleri ve başka ticari bilgiler bulunabilir.
+- Bu verilerin gereksiz yere dış sistemlere aktarılmaması, şirketin ticari gizliliğinin korunmasına yardımcı olur.
   

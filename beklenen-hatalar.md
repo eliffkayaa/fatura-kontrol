@@ -1,10 +1,13 @@
 # Beklenen Kontrol Sonuçları
 
-Toplam 24 fatura kaydı vardır. Test verisinde beklenen bulgular:
+`faturalar.csv` dosyasında toplam 24 fatura kaydı vardır. Aşağıdaki beklenen sonuçlar bu 24 kayda aittir ve 9 hata bulgusu oluşturur. `faturalar-hatasiz-test.csv`, boş sonuç mesajını denemek için kullanılan ayrı, tek kayıtlı test dosyasıdır; 24 kayda dahil değildir.
+
+Test verisinde beklenen bulgular:
 
 | Fatura / kayıt | Kontrol | Beklenen sonuç |
 |---|---|---|
 | F003 | KDV tutarı | Hata: beklenen 560 TL, gerçekleşen 550 TL |
+| F003 | Fatura toplamı | Hata: beklenen 3360 TL, gerçekleşen 3350 TL |
 | F001 (FirmaA) | Mükerrer fatura | Mükerrer fatura uyarısı |
 | F001 ve F002 | Konteyner numarası | CNT001 farklı fatura numaralarında kullanıldığı için uyarı |
 | F005 | Konteyner boyutu | Hata: bulunan boyut 45 FT, fiyat listesinde karşılığı yok |
