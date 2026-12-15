@@ -1,4 +1,16 @@
 const TOLERANS = 1;
+// Proje varsayımları: yerel kara yolu yük taşımacılığı, 2/10 tevkifat.
+// Eşik, işlem tarihindeki mevzuata göre yıllık güncellenmelidir.
+const TEVKIFAT_AYARLARI = {
+    kdvDahilSinirTL: 12000,
+    oranlar: { kara: 0.2, deniz: 0, hava: 0 },
+    oranToleransi: 0.0001,
+    tutarToleransiTL: 0.01
+};
+
+function parayaYuvarla(tutar) {
+    return Math.round((tutar + Number.EPSILON) * 100) / 100;
+}
 
 // CSV alanlarını virgül ve çift tırnak kurallarına göre ayrıştırır.
 function csvOku(metin) {
@@ -124,73 +136,108 @@ function fiyatKontrolEt(faturalar, kurallar) {
             anahtar(kayit.tasima_turu) === anahtar(fatura.tasima_turu)
         );
 
-        if (anahtar(fatura.tasima_turu) === anahtar("Deniz") &&
+        const konteynerBoyutuGecersiz = anahtar(fatura.tasima_turu) === anahtar("Deniz") &&
             konteynerKurallari.length > 0 &&
             !konteynerKurallari.some(kayit =>
                 anahtar(kayit.konteyner_boyutu) === anahtar(fatura.konteyner_boyutu)
-            )) {
+            );
+
+        if (konteynerBoyutuGecersiz) {
             hataEkle(fatura, "Konteyner boyutu", "Fiyat listesinde tanımlı konteyner boyutu", fatura.konteyner_boyutu);
-            return;
         }
 
-        const kural = kurallar.find(kayit =>
+        const bulunanKural = kurallar.find(kayit =>
             anahtar(kayit.firma_adi) === anahtar(fatura.gonderen_firma) &&
             anahtar(kayit.tasima_turu) === anahtar(fatura.tasima_turu) &&
             (anahtar(fatura.tasima_turu) !== anahtar("Deniz") ||
                 anahtar(kayit.konteyner_boyutu) === anahtar(fatura.konteyner_boyutu))
         );
+        const kural = konteynerBoyutuGecersiz ? null : bulunanKural;
 
-        if (!kural) {
+        if (!kural && !konteynerBoyutuGecersiz) {
             hataEkle(fatura, "Fiyat kuralı bulunamadı", "Firma/taşıma türü/konteyner boyutu eşleşmesi", "Eşleşme yok");
-            return;
         }
 
-        [
-            {
-                alan: "faturadaki_tasima_ucreti",
-                beklenenAlan: Object.keys(kural).find(alan => alan.startsWith("anlasmal") && alan.endsWith("_tasima_ucreti")),
-                ad: "Taşıma ücreti"
-            },
-            {
-                alan: "faturadaki_ek_ucret",
-                beklenenAlan: "beklenen_ek_ucret",
-                ad: "Ek ücret"
-            },
-            {
-                alan: "kdv_orani",
-                beklenenAlan: "beklenen_kdv_orani",
-                ad: "KDV oranı",
-                tolerans: 0
-            }
-        ].forEach(kontrol => {
-            const beklenen = sayiyaCevir(kural[kontrol.beklenenAlan]);
-            const gerceklesen = sayiyaCevir(fatura[kontrol.alan]);
-            if (!Number.isFinite(beklenen) || !Number.isFinite(gerceklesen)) {
-                hataEkle(fatura, kontrol.ad, kural[kontrol.beklenenAlan], fatura[kontrol.alan]);
-            } else if (Math.abs(gerceklesen - beklenen) > (kontrol.tolerans ?? TOLERANS)) {
-                hataEkle(fatura, kontrol.ad, beklenen, gerceklesen);
-            }
-        });
+        if (kural) {
+            [
+                {
+                    alan: "faturadaki_tasima_ucreti",
+                    beklenenAlan: Object.keys(kural).find(alan => alan.startsWith("anlasmal") && alan.endsWith("_tasima_ucreti")),
+                    ad: "Taşıma ücreti"
+                },
+                {
+                    alan: "faturadaki_ek_ucret",
+                    beklenenAlan: "beklenen_ek_ucret",
+                    ad: "Ek ücret"
+                },
+                {
+                    alan: "kdv_orani",
+                    beklenenAlan: "beklenen_kdv_orani",
+                    ad: "KDV oranı",
+                    tolerans: 0
+                }
+            ].forEach(kontrol => {
+                const beklenen = sayiyaCevir(kural[kontrol.beklenenAlan]);
+                const gerceklesen = sayiyaCevir(fatura[kontrol.alan]);
+                if (!Number.isFinite(beklenen) || !Number.isFinite(gerceklesen)) {
+                    hataEkle(fatura, kontrol.ad, kural[kontrol.beklenenAlan], fatura[kontrol.alan]);
+                } else if (Math.abs(gerceklesen - beklenen) > (kontrol.tolerans ?? TOLERANS)) {
+                    hataEkle(fatura, kontrol.ad, beklenen, gerceklesen);
+                }
+            });
+        }
 
         const tasimaUcreti = sayiyaCevir(fatura.faturadaki_tasima_ucreti);
         const ekUcret = sayiyaCevir(fatura.faturadaki_ek_ucret);
-        const beklenenKdvOrani = sayiyaCevir(kural.beklenen_kdv_orani);
+        const beklenenKdvOrani = kural ? sayiyaCevir(kural.beklenen_kdv_orani) : NaN;
         const kdvTutari = sayiyaCevir(fatura.kdv_tutari);
         const faturaToplami = sayiyaCevir(fatura.fatura_toplami);
         const matrah = tasimaUcreti + ekUcret;
-        const beklenenKdvTutari = matrah * beklenenKdvOrani / 100;
-        const beklenenToplam = matrah + beklenenKdvTutari;
+        const beklenenKdvTutari = Number.isFinite(matrah) && Number.isFinite(beklenenKdvOrani)
+            ? parayaYuvarla(matrah * beklenenKdvOrani / 100)
+            : NaN;
+        const beklenenToplam = Number.isFinite(beklenenKdvTutari)
+            ? parayaYuvarla(matrah + beklenenKdvTutari)
+            : NaN;
 
-        if (!Number.isFinite(beklenenKdvTutari) || !Number.isFinite(kdvTutari)) {
-            hataEkle(fatura, "KDV tutarı", beklenenKdvTutari, fatura.kdv_tutari);
-        } else if (Math.abs(kdvTutari - beklenenKdvTutari) > TOLERANS) {
-            hataEkle(fatura, "KDV tutarı", beklenenKdvTutari, kdvTutari);
+        // Önce KDV doğrulanır; tevkifat hesabında hatalı bildirilen KDV yerine
+        // fiyat kuralından hesaplanan KDV kullanılarak zincirleme hata önlenir.
+        if (kural) {
+            if (!Number.isFinite(beklenenKdvTutari) || !Number.isFinite(kdvTutari)) {
+                hataEkle(fatura, "KDV tutarı", beklenenKdvTutari, fatura.kdv_tutari);
+            } else if (Math.abs(kdvTutari - beklenenKdvTutari) > TOLERANS) {
+                hataEkle(fatura, "KDV tutarı", beklenenKdvTutari, kdvTutari);
+            }
         }
 
-        if (!Number.isFinite(beklenenToplam) || !Number.isFinite(faturaToplami)) {
-            hataEkle(fatura, "Fatura toplamı", beklenenToplam, fatura.fatura_toplami);
-        } else if (Math.abs(faturaToplami - beklenenToplam) > TOLERANS) {
-            hataEkle(fatura, "Fatura toplamı", beklenenToplam, faturaToplami);
+        const tevkifatOrani = sayiyaCevir(fatura.tevkifat_orani);
+        const tevkifatTutari = sayiyaCevir(fatura.tevkifat_tutari);
+        const tasimaTuru = anahtar(fatura.tasima_turu);
+        const uygulanabilirOran = TEVKIFAT_AYARLARI.oranlar[tasimaTuru] ?? 0;
+        const esikBedeli = Number.isFinite(faturaToplami) ? faturaToplami : beklenenToplam;
+        const tevkifatGerekli = uygulanabilirOran > 0 && Number.isFinite(esikBedeli) &&
+            esikBedeli > TEVKIFAT_AYARLARI.kdvDahilSinirTL;
+        const beklenenTevkifatOrani = tevkifatGerekli ? uygulanabilirOran : 0;
+        const tevkifataEsasKdv = Number.isFinite(beklenenKdvTutari) ? beklenenKdvTutari : kdvTutari;
+        const beklenenTevkifatTutari = tevkifatGerekli && Number.isFinite(tevkifataEsasKdv)
+            ? parayaYuvarla(tevkifataEsasKdv * uygulanabilirOran)
+            : tevkifatGerekli ? NaN : 0;
+
+        if (!Number.isFinite(tevkifatOrani) ||
+            Math.abs(tevkifatOrani - beklenenTevkifatOrani) > TEVKIFAT_AYARLARI.oranToleransi) {
+            hataEkle(fatura, "Tevkifat oranı", beklenenTevkifatOrani, fatura.tevkifat_orani);
+        }
+        if (!Number.isFinite(tevkifatTutari) || !Number.isFinite(beklenenTevkifatTutari) ||
+            Math.abs(tevkifatTutari - beklenenTevkifatTutari) > TEVKIFAT_AYARLARI.tutarToleransiTL) {
+            hataEkle(fatura, "Tevkifat tutarı", beklenenTevkifatTutari, fatura.tevkifat_tutari);
+        }
+
+        if (kural) {
+            if (!Number.isFinite(beklenenToplam) || !Number.isFinite(faturaToplami)) {
+                hataEkle(fatura, "Fatura toplamı", beklenenToplam, fatura.fatura_toplami);
+            } else if (Math.abs(faturaToplami - beklenenToplam) > TOLERANS) {
+                hataEkle(fatura, "Fatura toplamı", beklenenToplam, faturaToplami);
+            }
         }
     });
 
@@ -214,6 +261,8 @@ const faturaSutunlari = [
     "faturadaki_ek_ucret",
     "kdv_orani",
     "kdv_tutari",
+    "tevkifat_orani",
+    "tevkifat_tutari",
     "fatura_toplami"
 ];
 
@@ -223,6 +272,8 @@ const kontrolDugmesi = document.querySelector("#check-button");
 const durumAlani = document.querySelector("#status");
 const sonucBolumu = document.querySelector("#results");
 const ozetAlani = document.querySelector("#summary");
+const odemeBolumu = document.querySelector("#payment-summary");
+const odemeTablosuGovdesi = document.querySelector("#payment-body");
 const bosSonucMesaji = document.querySelector("#empty-results");
 const bulguTablosuAlani = document.querySelector("#findings-container");
 const filtreAlani = document.querySelector(".filter-bar");
@@ -272,7 +323,12 @@ function birimliDegeriGoster(deger, kuralAdi, farkMi = false) {
 
     const bicimliSayi = degeriGoster(sayi);
     if (kuralAdi === "KDV oranı") {
-        return farkMi ? `${bicimliSayi} yüzde puan` : `${bicimliSayi}%`;
+        return `${bicimliSayi}%`;
+    }
+    if (kuralAdi === "Tevkifat oranı") {
+        return farkMi
+            ? `${degeriGoster(sayi * 100)}%`
+            : `${bicimliSayi} (${degeriGoster(sayi * 100)}%)`;
     }
     return `${bicimliSayi} TL`;
 }
@@ -286,6 +342,7 @@ function farkiGoster(beklenen, gerceklesen, kuralAdi) {
 
 function sonuclariGoster(faturalar, hatalar) {
     ozetAlani.replaceChildren();
+    odemeTablosuGovdesi.replaceChildren();
     bulguListesi.replaceChildren();
     hataTuruFiltresi.replaceChildren();
     const tumTurler = document.createElement("option");
@@ -305,6 +362,19 @@ function sonuclariGoster(faturalar, hatalar) {
 rozet.textContent = `${hataliFaturaSayisi} hatalı fatura (${hatalar.length} bulgu)`;
     ozetAlani.append(sayac, rozet);
 
+    faturalar.forEach(fatura => {
+        const toplam = sayiyaCevir(fatura.fatura_toplami);
+        const tevkifat = sayiyaCevir(fatura.tevkifat_tutari);
+        const satir = document.createElement("tr");
+        [fatura.fatura_no, fatura.gonderen_firma, `${degeriGoster(toplam - tevkifat)} TL`].forEach(metin => {
+            const hucre = document.createElement("td");
+            hucre.textContent = metin;
+            satir.appendChild(hucre);
+        });
+        odemeTablosuGovdesi.appendChild(satir);
+    });
+    odemeBolumu.hidden = false;
+
     if (hatalar.length === 0) {
         bosSonucMesaji.hidden = false;
         bulguTablosuAlani.hidden = true;
@@ -322,14 +392,10 @@ rozet.textContent = `${hataliFaturaSayisi} hatalı fatura (${hatalar.length} bul
     hatalar.forEach(hata => {
     const satir = document.createElement("tr");
 
-    const ilgiliFatura = faturalar.find(
-        fatura => fatura.fatura_no === hata.fatura_no &&
-            fatura.gonderen_firma === hata.gonderen_firma
-    );
-    const faturaFirmasi = hata.gonderen_firma || ilgiliFatura?.gonderen_firma || "Firma belirtilmedi";
+    const faturaFirmasi = hata.gonderen_firma || "Firma belirtilmedi";
 
     const degerler = [
-        `${hata.fatura_no || "Belirtilmedi"} (${faturaFirmasi})`,
+        hata.fatura_no || "Belirtilmedi",
         faturaFirmasi,
         hata.kural_adi,
         birimliDegeriGoster(hata.beklenen_deger, hata.kural_adi),
@@ -410,7 +476,7 @@ faturaFormu.addEventListener("submit", async olay => {
         sonuclariGoster(faturalar, hatalar);
         durumGoster("Kontrol tamamlandı.", "success");
         console.log("Fatura kontrolü bulguları:", hatalar);
-        console.log(`Kontrol tamamlandı: ${faturalar.length} fatura, ${hatalar.length} toplam bulgu (tolerans: ${TOLERANS} TL).`);
+        console.log(`Kontrol tamamlandı: ${faturalar.length} fatura, ${hatalar.length} toplam bulgu (genel tolerans: ${TOLERANS} TL; tevkifat tutarı toleransı: ${TEVKIFAT_AYARLARI.tutarToleransiTL} TL).`);
     } catch (hata) {
         sonucBolumu.hidden = true;
         durumGoster(hata.message || "Dosyalar okunurken beklenmeyen bir hata oluştu.", "error");

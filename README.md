@@ -81,13 +81,36 @@
 - **Tevkifat:** Verginin belirli bir kısmının alıcı tarafından kesilerek vergi dairesine ödenmesidir.
 - **İade faturası:** Daha önce yapılan bir satışın tamamen veya kısmen geri alınması durumunda düzenlenen faturadır.
 
+## KDV Tevkifatı: Mevzuat ve Proje Varsayımları
+
+**KDV tevkifatı**, hesaplanan KDV'nin belirli bir kısmının alıcı tarafından kesilerek sorumlu sıfatıyla beyan edilmesidir. Bu projedeki oran, kesilen KDV payını ifade eder; matrah üzerinden uygulanan KDV oranı değildir.
+
+### Projenin kontrol ettiği örnek kural
+
+- **Kara yolu yük taşımacılığı:** Proje varsayımı, yurt içi kara yolu yük taşıma hizmeti için KDV'nin **2/10'unun** tevkif edilmesidir. CSV'deki `0.2`, `2/10` yani KDV'nin yüzde 20'si olarak okunur.
+- **Deniz ve hava:** Proje kuralı bu taşıma türlerinde tevkifat beklememektir. Bu, taşımacılık türüne dayalı bu örnek kontrolün varsayımıdır; başka nitelikteki bir hizmetin veya özel durumun hiçbir tevkifat doğuramayacağı anlamına gelmez.
+- **Eşik:** Mevzuattaki alt sınır, her bir kısmi tevkifat kapsamındaki işlemin **KDV dahil bedeline** uygulanır. İşlem bedeli ilgili yılın VUK 232 fatura düzenleme sınırını aşarsa tevkifat matrahının tamamı üzerinden hesaplanır. 2026 için bu tutar 12.000 TL'dir. Eşik her yıl güncellenebileceğinden kod başındaki ayar da işlem yılı için kontrol edilmelidir.
+- **Uygunluk şartları:** Mevzuat belirli alıcıları ve kapsam içindeki hizmetleri tanımlar. Bu uygulama alıcı statüsü, hizmetin gerçekten yük taşımacılığı olup olmadığı, alt yüklenici ilişkisi veya istisnaları CSV'den doğrulamıyor. Bu nedenle verdiği sonuç, hukuki uygunluk kararı değil proje verisine göre kural kontrolüdür.
+
+### Hesaplama örneği
+
+F002'nin KDV dahil faturası 12.600 TL ile 2026'daki 12.000 TL sınırını aşar. KDV 2.100 TL ve tevkifat oranı `0.2` olduğunda tevkifat `2.100 × 0.2 = 420 TL`; nakliyeciye ödenecek tutar `12.600 − 420 = 12.180 TL` olur. Tutarlar kuruşa yuvarlanır.
+
+### Kaynaklar
+
+1. **Kapsam ve oran:** [GİB KDV Genel Uygulama Tebliği, I/C-2.1.3.2.11](https://cdn.gib.gov.tr/api/gibportal-file/file/getFile?objectKey=MEVZUAT_TEBLIGLER%2FUNIVERSAL%2F2026%2Fkdv_genteb.pdf#page=37) — yük taşımacılığı için 2/10, kapsam ve kargo/alt yüklenici koşulları.
+2. **KDV dahil alt sınır:** Aynı Tebliğ, I/C-2.1.3.4.1 ve devamı (aynı [GİB Tebliğ metni](https://cdn.gib.gov.tr/api/gibportal-file/file/getFile?objectKey=MEVZUAT_TEBLIGLER%2FUNIVERSAL%2F2026%2Fkdv_genteb.pdf)) — işlem KDV dahil bedeli VUK 232 sınırını aşmadığında tevkifat yok; aşarsa bedelin tamamı dikkate alınır.
+3. **2026 tutarı:** [GİB Vergi Usul Kanunu Genel Tebliği Sıra No. 588](https://cdn.gib.gov.tr/api/gibportal-file/file/getFile?objectKey=MEVZUAT_TEBLIGLER%2FUNIVERSAL%2F2025%2F213_Teblig588.pdf#page=2) — VUK 232 için 2026 fatura düzenleme sınırı 12.000 TL.
+4. **Vergi sorumluluğunun kanuni dayanağı:** [3065 sayılı Katma Değer Vergisi Kanunu, madde 9](https://www.mevzuat.gov.tr/mevzuatmetin/1.5.3065.pdf).
+
+
   ## 2.Gün-Görüşme Hazırlığı
   - Paydaş görüşmesi için sorular hazırlandı.
   - Sorular mevcut süreç, hatalar ve hataların zararları olmak üzere üç gruba ayrıldı.
 
 ## Ölçüm Sonuçları
 
-Son testte 24 fatura kaydı kontrol edildi. Aşağıdaki sayılar, `beklenen-hatalar.md` içindeki beklenen bulgular ile JavaScript programının ürettiği bulguların karşılaştırmasıdır. Tolerans 1 TL'dir.
+Otomatik tarayıcı testinde 24 fatura kaydı kontrol edildi. Fiyat/KDV/toplam kontrollerinde tolerans 1 TL, tevkifat tutarında kuruş hassasiyeti (0,01 TL), tevkifat oranında 0,0001 kullanılır. Aşağıdaki sayılar `beklenen-hatalar.md` ile program bulgularının karşılaştırmasıdır.
 
 | Kontrol kuralı | Beklenen hata sayısı | Bulunan hata sayısı | Eksik | Fazla |
 |---|---:|---:|---:|---:|
@@ -98,12 +121,14 @@ Son testte 24 fatura kaydı kontrol edildi. Aşağıdaki sayılar, `beklenen-hat
 | Ek ücret | 1 | 1 | 0 | 0 |
 | KDV oranı | 1 | 1 | 0 | 0 |
 | KDV tutarı | 1 | 1 | 0 | 0 |
-| Fatura toplamı | 2 | 2 | 0 | 0 |
-| **Toplam bulgu** | **9** | **9** | **0** | **0** |
+| Tevkifat oranı | 3 | 3 | 0 | 0 |
+| Tevkifat tutarı | 3 | 3 | 0 | 0 |
+| Fatura toplamı | 1 | 1 | 0 | 0 |
+| **Toplam bulgu** | **14** | **14** | **0** | **0** |
 
-F005'te geçersiz konteyner boyutu bulunduğundan fiyat karşılaştırmaları atlanır; bu nedenle ayrıca “Fiyat kuralı bulunamadı” bulgusu beklenmez. Son testte beklenen ve bulunan bulgu sayıları birbiriyle uyuşmuştur.
+F005'te geçersiz konteyner boyutu bulunduğundan fiyat karşılaştırmaları atlanır; bu nedenle ayrıca “Fiyat kuralı bulunamadı” bulgusu beklenmez. F007, F015 ve F019'un KDV dahil işlem tutarları 12.000 TL sınırının altındadır; buna rağmen tevkifat oranı ve tutarı girildiği için her birinde iki ayrı bulgu beklenir. F002 ve F011, FirmaB Kara fiyat kuralıyla uyumlu 12.600 TL'lik örneklerdir.
 
-24 fatura kontrol edilmiş ve beklenen 9 bulgunun tamamı bulunmuştur. Üç tuzak testi yanlış alarm üretmemiştir: farklı firmalardaki aynı fatura numarası mükerrer sayılmamış, aynı firmaya ait farklı fatura numaraları ve farklı konteynerler mükerrer sayılmamış, F021'deki 0,50 TL fark ise 1 TL tolerans içinde kaldığı için hata sayılmamıştır.
+Güncel ölçüm, 24 faturada beklenen 14 bulgu ile kodun ürettiği 14 bulguyu karşılaştırır. Beklenen listede eksik veya fazla bulgu yoktur. F015'in toplamı 3.840 TL olduğundan toplam kontrolü geçer; ancak 12.000 TL altındaki faturaya tevkifat girildiği için tevkifat oranı ve tutarı hatalıdır. F021'deki 0,50 TL fiyat farkı mevcut 1 TL tolerans içinde kalır.
 
 Bu 24 kayıt `faturalar.csv` dosyasındadır. `faturalar-hatasiz-test.csv`, boş sonuç mesajını denemek için hazırlanmış ayrı bir test dosyasıdır ve 24 kayda dahil değildir.
 
