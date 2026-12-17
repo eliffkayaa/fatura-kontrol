@@ -94,7 +94,7 @@
 
 ### Hesaplama örneği
 
-F002'nin KDV dahil faturası 12.600 TL ile 2026'daki 12.000 TL sınırını aşar. KDV 2.100 TL ve tevkifat oranı `0.2` olduğunda tevkifat `2.100 × 0.2 = 420 TL`; nakliyeciye ödenecek tutar `12.600 − 420 = 12.180 TL` olur. Tutarlar kuruşa yuvarlanır.
+Güncel test verisinde F002'nin matrahı 16.000 + 1.500 = 17.500 TL, KDV'si 3.500 TL ve KDV dahil toplamı 21.000 TL'dir. Kara taşımacılığı için tevkifat oranı `0.2` olduğunda tevkifat `3.500 × 0.2 = 700 TL`; nakliyeciye ödenecek tutar `21.000 − 700 = 20.300 TL` olur. Tutarlar kuruşa yuvarlanır.
 
 ### Kaynaklar
 
@@ -104,33 +104,77 @@ F002'nin KDV dahil faturası 12.600 TL ile 2026'daki 12.000 TL sınırını aşa
 4. **Vergi sorumluluğunun kanuni dayanağı:** [3065 sayılı Katma Değer Vergisi Kanunu, madde 9](https://www.mevzuat.gov.tr/mevzuatmetin/1.5.3065.pdf).
 
 
+# Fatura İtiraz Süresi ve Hukuki Esaslar
+
+## 1. Yasal Süre ve Başlangıcı
+* **İtiraz Süresi:** 6102 sayılı Türk Ticaret Kanunu'nun (TTK) 21/2. maddesi uyarınca fatura itiraz süresi **8 gündür**.
+* **Sürenin Başlangıcı:** 8 günlük süre **faturanın düzenlenme (fatura) tarihinden değil**, faturanın alıcıya fiilen ulaştığı (**tebliğ/teslim alındığı**) tarihten itibaren başlar. 
+* **Hesaplama:** Faturanın teslim alındığı gün hesaba katılmaz; süre ertesi gün işlemeye başlar ve 8. günün sonunda dolar. Son gün resmi tatile denk gelirse süre takip eden ilk iş gününe uzar.
+* **İspat Yükü:** Faturanın alıcıya ne zaman ulaştığını ispat yükü, faturayı düzenleyen tarafa aittir.
+
+## 2. Fatura Türüne Göre İtiraz Yöntemleri
+İtirazın geçerli ve ispatlanabilir olması için kanunda belirtilen usullere uyulmalıdır:
+
+* **Kâğıt Fatura ve Temel e-Fatura:** TTK m. 18/3 uyarınca; noter aracılığıyla, iadeli taahhütlü mektupla, telgrafla veya güvenli elektronik imza kullanılarak Kayıtlı Elektronik Posta (KEP) sistemi üzerinden itiraz edilir. Ayrıca GİB e-Fatura İptal/İtiraz Portalı üzerinden elektronik bildirim yapılabilir.
+* **Ticari e-Fatura:** 8 gün içinde e-Fatura uygulaması/özel entegratör sistemi üzerinden doğrudan **"Ret"** yanıtı verilerek itiraz edilebilir. (Alternatif olarak harici yollardan da itiraz mümkündür.)
+* **e-Arşiv Fatura:** Alıcıya iletildiği tarihten itibaren 8 gün içinde KEP/noter gibi harici yollarla itiraz edilir ve satıcı tarafından sistemden iptali sağlanır.
+
+> **Not:** Tek başına *iade faturası* kesmek, Yargıtay içtihatlarına göre faturaya itiraz yerine geçmez; mutlaka süresi içinde usulüne uygun itiraz bildirimi yapılmalıdır.
+
+## 3. Süre İçinde İtiraz Edilmemesinin Sonuçları
+* **İçeriğin Kabulü (Karine):** 8 gün içinde itiraz edilmezse faturanın olağan içeriği (miktar, birim fiyat, tutar vb.) alıcı tarafından kabul edilmiş sayılır.
+* **İspat Yükünün Değişmesi:** Uyuşmazlık durumunda faturanın gerçeği yansıtmadığını ispatlama yükümlülüğü alıcıya geçer.
+* **İstisnalar:** Süresinde itiraz edilmemesi tek başına hiç var olmayan bir borcu veya mal/hizmet teslimini kesinleştirmez; ayrıca sözleşmede yer almayan *vade farkı* gibi olağan dışı kayıtlar itiraz edilmese dahi kabul edilmiş sayılmaz.
+
+
+
   ## 2.Gün-Görüşme Hazırlığı
   - Paydaş görüşmesi için sorular hazırlandı.
   - Sorular mevcut süreç, hatalar ve hataların zararları olmak üzere üç gruba ayrıldı.
 
 ## Ölçüm Sonuçları
 
-Otomatik tarayıcı testinde 24 fatura kaydı kontrol edildi. Fiyat/KDV/toplam kontrollerinde tolerans 1 TL, tevkifat tutarında kuruş hassasiyeti (0,01 TL), tevkifat oranında 0,0001 kullanılır. Aşağıdaki sayılar `beklenen-hatalar.md` ile program bulgularının karşılaştırmasıdır.
+Güncel test verisi `faturalar.csv` içinde 24 satır ve firma + fatura numarasına göre 23 farklı fatura kimliği içerir. `beklenen-hatalar.md` ile uyumlu beklenen sonuç 15 bulgudur. Fiyat, KDV ve toplam kontrollerinde tolerans 1 TL; tevkifat tutarında 0,01 TL, tevkifat oranında 0,0001'dir.
 
-| Kontrol kuralı | Beklenen hata sayısı | Bulunan hata sayısı | Eksik | Fazla |
-|---|---:|---:|---:|---:|
-| Olası mükerrer konteyner | 1 | 1 | 0 | 0 |
-| Mükerrer fatura | 1 | 1 | 0 | 0 |
-| Konteyner boyutu | 1 | 1 | 0 | 0 |
-| Taşıma ücreti | 1 | 1 | 0 | 0 |
-| Ek ücret | 1 | 1 | 0 | 0 |
-| KDV oranı | 1 | 1 | 0 | 0 |
-| KDV tutarı | 1 | 1 | 0 | 0 |
-| Tevkifat oranı | 3 | 3 | 0 | 0 |
-| Tevkifat tutarı | 3 | 3 | 0 | 0 |
-| Fatura toplamı | 1 | 1 | 0 | 0 |
-| **Toplam bulgu** | **14** | **14** | **0** | **0** |
+| Kontrol kuralı | Beklenen bulgu |
+|---|---:|
+| Olası mükerrer konteyner | 1 |
+| Mükerrer fatura | 1 |
+| Konteyner boyutu | 1 |
+| Taşıma ücreti | 2 |
+| Ek ücret | 1 |
+| KDV oranı | 1 |
+| KDV tutarı | 1 |
+| Tevkifat oranı | 3 |
+| Tevkifat tutarı | 3 |
+| Fatura toplamı | 1 |
+| **Toplam bulgu** | **15** |
 
-F005'te geçersiz konteyner boyutu bulunduğundan fiyat karşılaştırmaları atlanır; bu nedenle ayrıca “Fiyat kuralı bulunamadı” bulgusu beklenmez. F007, F015 ve F019'un KDV dahil işlem tutarları 12.000 TL sınırının altındadır; buna rağmen tevkifat oranı ve tutarı girildiği için her birinde iki ayrı bulgu beklenir. F002 ve F011, FirmaB Kara fiyat kuralıyla uyumlu 12.600 TL'lik örneklerdir.
+F005'in konteyner boyutu geçersiz olduğundan fiyat kontrolleri atlanır. F007, F015 ve F019 kara faturalarının KDV dahil bedeli yeni test fiyatlarıyla 12.000 TL eşiğini aşar; proje kuralına göre beklenen tevkifat oranı 0,2'dir. Bu kayıtlarda oran ve tutar kasıtlı olarak yanlış bırakıldığı için her biri iki tevkifat bulgusu üretir. F002 ve F011'de tevkifat doğru hesaplanmıştır. F021'in 0,50 TL fiyat farkı 1 TL tolerans içinde kalır ve hata oluşturmaz. Ayrıntılı bulgular ve yeni KDV/tevkifat hesapları `beklenen-hatalar.md` içindedir.
 
-Güncel ölçüm, 24 faturada beklenen 14 bulgu ile kodun ürettiği 14 bulguyu karşılaştırır. Beklenen listede eksik veya fazla bulgu yoktur. F015'in toplamı 3.840 TL olduğundan toplam kontrolü geçer; ancak 12.000 TL altındaki faturaya tevkifat girildiği için tevkifat oranı ve tutarı hatalıdır. F021'deki 0,50 TL fiyat farkı mevcut 1 TL tolerans içinde kalır.
+Bu veri setindeki fiyat farkı toplamı 7.500 TL'dir: F007 ek ücretinde 2.500 TL, F012 taşıma ücretinde 2.500 TL ve F015 taşıma ücretinde 2.500 TL. Bu tutara mükerrer fatura riski dahil değildir. FirmaA/F001'in fazladan kopyası için olası mükerrer ödeme riski 840 TL olarak ayrı değerlendirilir. Uygulamadaki tüm parasal bulgular da eklendiğinde seçili bulgulara bağlı toplam fazla ödeme 10.230 TL olur.
 
-Bu 24 kayıt `faturalar.csv` dosyasındadır. `faturalar-hatasiz-test.csv`, boş sonuç mesajını denemek için hazırlanmış ayrı bir test dosyasıdır ve 24 kayda dahil değildir.
+`faturalar-hatasiz-test.csv`, boş sonuç mesajını denemek için kullanılan ayrı, tek kayıtlı test dosyasıdır; 24 satırlık veri setine dahil değildir.
+
+## 3. Gün: Özet Kartları ve Fazla Ödeme
+
+Sonuç ekranındaki kontrol edilen fatura, hatalı fatura, toplam fazla ödeme ve hata türü dağılımı kartları, firma ve hata türü filtreleriyle birlikte güncellenir. Filtrelenmiş tablo ve kartlar aynı görünür bulgu kümesini kullanır. Birden fazla bulgusu olan fatura, hatalı fatura sayısında firma adı + fatura numarasından oluşan tek kimlikle sayılır. Kontrol edilen fatura sayısı da aynı kimlik kuralıyla hesaplanır; tekrarlanan CSV satırları tek fatura kimliği sayılır. Firma filtresi tek başına seçildiğinde o firmadaki tüm farklı fatura kimlikleri kapsanır. Hata türü filtresi seçildiğinde yalnızca bu türde görünür bulgusu bulunan farklı fatura kimlikleri kapsanır. Birleşik firma ve hata türü filtresi her iki koşulu birlikte uygular.
+
+Toplam fazla ödeme yalnızca görünür, parasal etkili bulgulardan hesaplanır:
+
+- **Mükerrer fatura:** Her fazladan kopya için o kopyanın tam `fatura_toplami` tutarı eklenir. Aynı fatura kimliğinin birden fazla fazladan kopyası varsa her biri ayrı ayrı sayılır. Örneğin 840 TL'lik bir mükerrer kopya 840 TL risk oluşturur.
+- **Taşıma ücreti ve ek ücret:** Yalnızca fatura tutarının karşılaştırma fiyatını aşan pozitif farkı sayılır: `max(0, faturadaki tutar - beklenen tutar)`. Fatura toplamının tamamı fiyat hatası olarak sayılmaz.
+- **KDV ve tevkifat:** Fazla ödemeye neden olan pozitif farklar dikkate alınır. KDV/toplam kontrolleri aynı etkiyi tekrar saymamak için kodun yedek kontrol kuralına tabidir.
+- **Fatura toplamı:** Aynı faturada fiyat veya vergi farkı zaten hesaba katılmışsa ikinci kez eklenmez.
+- **Konteyner boyutu ve olası mükerrer konteyner:** Parasal tutar belirlenemediğinden fazla ödeme toplamına eklenmez.
+
+Bu test verisinde fiyat farkları 7.500 TL, mükerrer kopya riski ayrı olarak 840 TL'dir. Vergi farkları da dahil edildiğinde uygulamanın gösterdiği toplam fazla ödeme 10.230 TL olur. Görüşmede bildirilen aylık 40.000–50.000 TL tahmini yüklenen test faturalarından hesaplanmaz ve sonuç ekranında gösterilmez.
+
+## 4. Gün: Filtrelenmiş Hataları CSV Olarak İndirme
+
+“Hatalı faturaları indir (CSV)” düğmesi, o anda bulgu tablosunda görünen satırları dışa aktarır; firma, hata türü ve arama filtreleri indirme içeriğine uygulanır. Dosya adı `hatali-faturalar-YYYY-MM-DD.csv` biçimindedir. Sütunlar fatura no, firma, hata türü, beklenen, faturadaki, fark ve nakliyeciye ödenecek tutardır. Ödenecek tutar, fatura toplamından tevkifat tutarının çıkarılmasıyla bulunur.
+
+CSV UTF-8 kodlamasıyla ve başında UTF-8 BOM (`EF BB BF`) olacak şekilde üretilir. BOM, Excel'in dosyayı UTF-8 olarak algılamasına yardımcı olur. BOM bulunmayan UTF-8 CSV, Excel'in bölgesel ayarına göre ANSI kodlamasıyla yorumlanabilir; bu durumda `ş`, `ğ` ve `ı` gibi Türkçe karakterler bozuk görünebilir. Alanlar noktalı virgülle ayrılır; bu, Türkçe bölgesel ayarlarda Excel'in CSV sütunlarını doğru ayırmasını sağlar.
 
 ## Gizlilik ve Veri Güvenliği
 

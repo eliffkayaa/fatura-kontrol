@@ -122,23 +122,14 @@
         .results { margin-top: 22px; padding-top: 20px; border-top: 1px solid #e8edf3; }
         .results[hidden] { display: none; }
         .empty-results { margin: 0; padding: 18px 16px; border: 1px solid #d9eadf; border-radius: 10px; background: #f2faf5; color: #18794e; font-weight: 700; text-align: center; }
-        .summary {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
-            padding: 12px 14px;
-            border-radius: 10px;
-            background: #f1f6fc;
-            color: #334e68;
-            border: 1px solid #e1eaf5;
-        }
-
-        .summary strong { color: #102a43; }
-        .badge { padding: 5px 10px; border-radius: 999px; background: #e3f5eb; color: #18794e; font-size: .82rem; font-weight: 750; }
-        .badge.has-findings { background: #fff0d6; color: #9a5b00; }
+        .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .summary-card { min-width: 0; padding: 15px; border: 1px solid #e1eaf5; border-radius: 12px; background: #f8fafd; }
+        .summary-card h3 { margin: 0 0 9px; color: #52657d; font-size: .78rem; font-weight: 700; }
+        .summary-value { display: block; color: #102a43; font-size: clamp(1.05rem, 2vw, 1.35rem); font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .summary-breakdown { display: grid; gap: 5px; max-height: 150px; margin: 0; padding: 0; overflow: auto; list-style: none; color: #334e68; font-size: .78rem; }
+        .summary-breakdown li { display: flex; justify-content: space-between; gap: 8px; }
+        .summary-breakdown strong { color: #102a43; font-variant-numeric: tabular-nums; }
+        .summary-empty { color: #627d98; font-size: .82rem; }
         .payment-summary { margin: 0 0 18px; }
         .payment-summary > summary { color: #183653; font-size: .95rem; font-weight: 700; cursor: pointer; }
         .payment-table { width: 100%; border-collapse: collapse; color: #334e68; font-size: .9rem; }
@@ -165,17 +156,18 @@
         .findings td:nth-child(4) { background: rgb(237 244 252 / 55%); }
         .findings td:nth-child(6) { color: #173b68; background: #f1f6fc; font-variant-numeric: tabular-nums; font-weight: 750; }
         .findings td[colspan] { padding: 22px; text-align: center; color: #18794e; }
-        .filter-bar { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(190px, .65fr); gap: 12px; margin: 0 0 14px; }
+        .filter-bar { display: grid; grid-template-columns: minmax(190px, .75fr) minmax(190px, .75fr) minmax(220px, 1fr); gap: 12px; margin: 0 0 14px; }
         .filter-bar input, .filter-bar select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #cbd8e6; border-radius: 10px; background: #fff; color: #243b53; font: inherit; }
         .filter-bar input:focus-visible, .filter-bar select:focus-visible { outline: 3px solid #9bc2ff; outline-offset: 2px; }
-        .filter-count { margin: -4px 0 12px; color: #627d98; font-size: .85rem; }
+        .filter-count { margin: 8px 0 12px; color: #627d98; font-size: .85rem; }
 
         @media (max-width: 520px) {
             body { padding: 26px 14px; }
-            .summary { align-items: flex-start; flex-direction: column; }
+            .summary { grid-template-columns: 1fr; }
             .filter-bar { grid-template-columns: 1fr; }
             button { width: 100%; }
         }
+        @media (min-width: 521px) and (max-width: 820px) { .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     </style>
     <script src="fatura-kontrol.js" defer></script>
 </head>
@@ -207,7 +199,24 @@
 
             <section id="results" class="results" aria-labelledby="results-title" hidden>
                 <h2 id="results-title">Kontrol sonuçları</h2>
-                <div id="summary" class="summary"></div>
+                <div id="summary" class="summary" aria-live="polite">
+                    <section class="summary-card" aria-labelledby="summary-checked-label">
+                        <h3 id="summary-checked-label">Kontrol edilen fatura</h3>
+                        <strong id="summary-checked" class="summary-value">0</strong>
+                    </section>
+                    <section class="summary-card" aria-labelledby="summary-faulty-label">
+                        <h3 id="summary-faulty-label">Hatalı fatura</h3>
+                        <strong id="summary-faulty" class="summary-value">0</strong>
+                    </section>
+                    <section class="summary-card" aria-labelledby="summary-overpayment-label">
+                        <h3 id="summary-overpayment-label">Toplam fazla ödeme (TL)</h3>
+                        <strong id="summary-overpayment" class="summary-value">0 TL</strong>
+                    </section>
+                    <section class="summary-card" aria-labelledby="summary-distribution-label">
+                        <h3 id="summary-distribution-label">Hata türüne göre dağılım</h3>
+                        <ul id="summary-distribution" class="summary-breakdown"></ul>
+                    </section>
+                </div>
                 <details id="payment-summary" class="payment-summary" hidden>
                     <summary id="payment-title">Nakliyeciye ödenecek tutar listesini göster</summary>
                     <div class="table-scroll">
@@ -218,11 +227,15 @@
                     </div>
                 </details>
                 <div class="filter-bar" aria-label="Bulgu filtreleri">
+                    <select id="finding-company" aria-label="Firmaya göre filtrele">
+                        <option value="">Tüm firmalar</option>
+                    </select>
                     <input id="finding-search" type="search" placeholder="Fatura no, firma veya hata ara" aria-label="Fatura no, firma veya hata türüne göre ara">
                     <select id="finding-type" aria-label="Hata türüne göre filtrele">
                         <option value="">Tüm hata türleri</option>
                     </select>
                 </div>
+                <button id="download-findings" type="button" disabled>Hatalı faturaları indir (CSV)</button>
                 <p id="filter-count" class="filter-count" aria-live="polite"></p>
                 <p id="empty-results" class="empty-results" role="status" hidden>Hatalı fatura bulunamadı.</p>
                 <div id="findings-container" class="table-scroll" role="region" aria-label="Fatura kontrol bulguları" tabindex="0">
