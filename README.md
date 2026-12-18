@@ -182,4 +182,10 @@ CSV UTF-8 kodlamasıyla ve başında UTF-8 BOM (`EF BB BF`) olacak şekilde üre
 - Kod incelemesinde fatura içeriğini harici bir sunucuya gönderen bir istek bulunmamıştır. Kod, fiyat kurallarını almak için ayrıca proje içindeki `karsilastirma.csv` dosyasını `fetch()` ile okur.
 - Fatura verilerinde firma adları, taşıma ücretleri ve başka ticari bilgiler bulunabilir.
 - Bu verilerin gereksiz yere dış sistemlere aktarılmaması, şirketin ticari gizliliğinin korunmasına yardımcı olur.
+
+## Proje Dokümantasyonu
+
+-Projenin analiz süreci, mevcut işleyiş, belirlenen problemler, sistem gereksinimleri hakkında ayrıntılı bilgiye aşağıdaki belgeden ulaşabilirsiniz.
+
+* [İş Analizi ve Sistem Gereksinimleri](iş-analizi.md)
   

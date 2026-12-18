@@ -1,4 +1,4 @@
-const TOLERANS = 1;
+﻿const TOLERANS = 1;
 // Proje varsayımları: yerel kara yolu yük taşımacılığı, 2/10 tevkifat.
 // Eşik, işlem tarihindeki mevzuata göre yıllık güncellenmelidir.
 const TEVKIFAT_AYARLARI = {
@@ -358,7 +358,7 @@ function fazlaOdemeHesapla(hatalar, faturalar) {
                 toplam += Math.max(0, kdvTutari * beklenenOran - gerceklesenTevkifat);
             }
         }
-
+ 
         const fiyatVeyaVergiHatasi = faturaHatalari.some(hata => [
             "Taşıma ücreti", "Ek ücret", "KDV oranı", "KDV tutarı", "Tevkifat oranı", "Tevkifat tutarı"
         ].includes(hata.kural_adi));
