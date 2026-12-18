@@ -187,5 +187,5 @@ CSV UTF-8 kodlamasıyla ve başında UTF-8 BOM (`EF BB BF`) olacak şekilde üre
 
 -Projenin analiz süreci, mevcut işleyiş, belirlenen problemler, sistem gereksinimleri hakkında ayrıntılı bilgiye aşağıdaki belgeden ulaşabilirsiniz.
 
-* [İş Analizi ve Sistem Gereksinimleri](iş-analizi.md)
+* [İş Analizi ve Sistem Gereksinimleri](docs/is-analizi.md)
   
