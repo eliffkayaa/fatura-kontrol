@@ -1,0 +1,6 @@
+firma_adi,fatura_no,fatura_tarihi,gelis_tarihi,odeme_durumu
+FirmaA,F001,2026-11-01,,Ödendi
+FirmaA,F022,2026-11-22,,Bekliyor
+FirmaA,F023,2026-11-22,,Ödenmedi
+FirmaB,F001,2026-11-01,,Ödenmedi
+FirmaGecmis,ARSIV-001,2026-10-01,,Ödendi

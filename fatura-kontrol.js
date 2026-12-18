@@ -29,11 +29,11 @@ function csvOku(metin) {
                 tirnakIcinde = !tirnakIcinde;
             }
         } else if (karakter === "," && !tirnakIcinde) {
-            satir.push(alan.trim());
+            satir.push(alan);
             alan = "";
         } else if ((karakter === "\n" || karakter === "\r") && !tirnakIcinde) {
             if (karakter === "\r" && metin[i + 1] === "\n") i += 1;
-            satir.push(alan.trim());
+            satir.push(alan);
             if (satir.some(deger => deger !== "")) satirlar.push(satir);
             satir = [];
             alan = "";
@@ -43,16 +43,19 @@ function csvOku(metin) {
     }
 
     if (alan !== "" || satir.length > 0) {
-        satir.push(alan.trim());
+        satir.push(alan);
         if (satir.some(deger => deger !== "")) satirlar.push(satir);
     }
 
     if (satirlar.length === 0) return [];
     const basliklar = satirlar[0].map((baslik, index) =>
-        index === 0 ? baslik.replace(/^\uFEFF/, "") : baslik
+        (index === 0 ? baslik.replace(/^\uFEFF/, "") : baslik).trim()
     );
     return satirlar.slice(1).map(degerler => Object.fromEntries(
-        basliklar.map((baslik, index) => [baslik, degerler[index] ?? ""])
+        basliklar.map((baslik, index) => [
+            baslik,
+            baslik === "odeme_durumu" ? (degerler[index] ?? "") : (degerler[index] ?? "").trim()
+        ])
     ));
 }
 
@@ -83,9 +86,12 @@ function mukerrerKontrolEt(faturalar) {
 
     faturalar.forEach((fatura, index) => {
         faturalar.slice(index + 1).forEach(digerFatura => {
-            if (fatura.gonderen_firma === digerFatura.gonderen_firma &&
-                fatura.fatura_no === digerFatura.fatura_no) {
-                const anahtarDegeri = `${fatura.gonderen_firma}|${fatura.fatura_no}`;
+            const firmaAnahtari = anahtar(fatura.gonderen_firma);
+            const faturaNoAnahtari = anahtar(fatura.fatura_no);
+            if (firmaAnahtari && faturaNoAnahtari &&
+                firmaAnahtari === anahtar(digerFatura.gonderen_firma) &&
+                faturaNoAnahtari === anahtar(digerFatura.fatura_no)) {
+                const anahtarDegeri = JSON.stringify([firmaAnahtari, faturaNoAnahtari]);
                 if (!ikiliKontroller.has(anahtarDegeri)) {
                     hatalar.push({
                         fatura_no: fatura.fatura_no,
@@ -116,6 +122,36 @@ function mukerrerKontrolEt(faturalar) {
     });
 
     return hatalar;
+}
+
+function gecmisFaturaKontrolEt(faturalar, gecmisFaturalar) {
+    const bulunanlar = [];
+    const bulunanAnahtarlar = new Set();
+
+    faturalar.forEach(fatura => {
+        const firmaAnahtari = anahtar(fatura.gonderen_firma);
+        const faturaNoAnahtari = anahtar(fatura.fatura_no);
+        if (!firmaAnahtari || !faturaNoAnahtari) return;
+        const gecmisKaydi = gecmisFaturalar.find(kayit =>
+            anahtar(kayit.firma_adi) === firmaAnahtari &&
+            anahtar(kayit.fatura_no) === faturaNoAnahtari &&
+            kayit.odeme_durumu === "Ödendi"
+        );
+        if (!gecmisKaydi) return;
+
+        const kayitAnahtari = JSON.stringify([firmaAnahtari, faturaNoAnahtari]);
+        if (bulunanAnahtarlar.has(kayitAnahtari)) return;
+        bulunanAnahtarlar.add(kayitAnahtari);
+        bulunanlar.push({
+            fatura_no: fatura.fatura_no,
+            gonderen_firma: fatura.gonderen_firma,
+            kural_adi: "Mükerrer fatura (geçmişte ödendi)",
+            beklenen_deger: `Ödeme durumu: ${gecmisKaydi.odeme_durumu}`,
+            gerceklesen_deger: `Geçmiş fatura tarihi: ${gecmisKaydi.fatura_tarihi || "Belirtilmedi"}`
+        });
+    });
+
+    return bulunanlar;
 }
 
 function fiyatKontrolEt(faturalar, kurallar) {
@@ -244,9 +280,10 @@ function fiyatKontrolEt(faturalar, kurallar) {
     return hatalar;
 }
 
-function tumKontrolleriCalistir(faturalar, kurallar) {
+function tumKontrolleriCalistir(faturalar, kurallar, gecmisFaturalar) {
     const hatalar = [];
     hatalar.push(...mukerrerKontrolEt(faturalar));
+    hatalar.push(...gecmisFaturaKontrolEt(faturalar, gecmisFaturalar));
     hatalar.push(...fiyatKontrolEt(faturalar, kurallar));
     return hatalar;
 }
@@ -276,7 +313,17 @@ const hataliFaturaSayaci = document.querySelector("#summary-faulty");
 const fazlaOdemeSayaci = document.querySelector("#summary-overpayment");
 const hataDagilimiAlani = document.querySelector("#summary-distribution");
 const odemeBolumu = document.querySelector("#payment-summary");
+const yasalTakipKutusu = document.querySelector("#legal-deadline-tracker");
+const yasalTakipGruplari = document.querySelector("#legal-deadline-groups");
+const yasalAktifSayaci = document.querySelector("#legal-count-active");
+const yasalYaklasanSayaci = document.querySelector("#legal-count-approaching");
+const yasalDolmusSayaci = document.querySelector("#legal-count-expired");
 const odemeTablosuGovdesi = document.querySelector("#payment-body");
+const gecmisUyariAlani = document.querySelector("#paid-invoice-alert");
+const gecmisUyariListesi = document.querySelector("#paid-invoice-alert-list");
+const tumFaturalarBolumu = document.querySelector("#all-invoices");
+const tumFaturalarGovdesi = document.querySelector("#all-invoices-body");
+const tumFaturaSayaci = document.querySelector("#all-invoice-count");
 const bosSonucMesaji = document.querySelector("#empty-results");
 const bulguTablosuAlani = document.querySelector("#findings-container");
 const filtreAlani = document.querySelector(".filter-bar");
@@ -521,11 +568,88 @@ function farkiGoster(beklenen, gerceklesen, kuralAdi) {
     return birimliDegeriGoster(gerceklesenSayi - beklenenSayi, kuralAdi, true);
 }
 
+function takvimGunuSerisi(tarih) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tarih || "")) return null;
+    const [yil, ay, gun] = tarih.split("-").map(Number);
+    const zaman = Date.UTC(yil, ay - 1, gun);
+    const kontrol = new Date(zaman);
+    if (kontrol.getUTCFullYear() !== yil || kontrol.getUTCMonth() !== ay - 1 || kontrol.getUTCDate() !== gun) return null;
+    return Math.floor(zaman / 86400000);
+}
+
+function itirazKalanGun(gelisTarihi, bugun = new Date()) {
+    const gelisSerisi = takvimGunuSerisi(gelisTarihi);
+    if (gelisSerisi === null) return null;
+    const bugunSerisi = Math.floor(Date.UTC(bugun.getFullYear(), bugun.getMonth(), bugun.getDate()) / 86400000);
+    return gelisSerisi + 8 - bugunSerisi;
+}
+
+function yasalDurumGoster(fatura, kalanGun) {
+    const kart = document.createElement("article");
+    let durum; let sinif;
+    if (kalanGun === null) { durum = "Geliş tarihi eksik"; sinif = "missing"; }
+    else if (kalanGun < 0) { durum = "Süresi dolmuş"; sinif = "expired"; }
+    else if (kalanGun === 0) { durum = "Son gün"; sinif = "last-day"; }
+    else if (kalanGun <= 3) { durum = "Süre yaklaşıyor"; sinif = "approaching"; }
+    else { durum = "Süre devam ediyor"; sinif = "active"; }
+    kart.className = `legal-item ${sinif}`;
+    const degerler = [
+        ["Fatura", fatura.fatura_no || "Belirtilmedi"],
+        ["Firma", fatura.gonderen_firma || "Belirtilmedi"],
+        ["Şirkete ulaşma tarihi", fatura.gelis_tarihi || "Belirtilmedi"],
+        ["Son itiraz tarihi", kalanGun === null ? "Hesaplanamadı" : new Date((takvimGunuSerisi(fatura.gelis_tarihi) + 8) * 86400000).toISOString().slice(0, 10)],
+        ["Kalan gün", kalanGun === null ? "—" : String(kalanGun)],
+        ["Durum", durum]
+    ];
+    degerler.forEach(([etiket, deger], index) => {
+        if (index) kart.append(" · ");
+        const strong = document.createElement("strong"); strong.textContent = `${etiket}: `; kart.appendChild(strong);
+        kart.append(document.createTextNode(deger));
+    });
+    return {kart, durum, sinif, kalanGun};
+}
+
+function yasalTakibiGuncelle(faturalar, hatalar) {
+    const sorunluAnahtarlar = new Set(hatalar.map(faturaAnahtari));
+    const gorulen = new Set();
+    const gruplar = {active: [], approaching: [], lastDay: [], expired: [], missing: []};
+    faturalar.forEach(fatura => {
+        const key = faturaAnahtari(fatura);
+        if (!sorunluAnahtarlar.has(key) || gorulen.has(key)) return;
+        gorulen.add(key);
+        const sonuc = yasalDurumGoster(fatura, itirazKalanGun(fatura.gelis_tarihi));
+        const group = sonuc.sinif === "active" ? "active" : sonuc.sinif === "approaching" ? "approaching" : sonuc.sinif === "last-day" ? "lastDay" : sonuc.sinif === "expired" ? "expired" : "missing";
+        gruplar[group].push(sonuc.kart);
+    });
+    yasalAktifSayaci.textContent = String(gruplar.active.length);
+    yasalYaklasanSayaci.textContent = String(gruplar.approaching.length + gruplar.lastDay.length);
+    yasalDolmusSayaci.textContent = String(gruplar.expired.length);
+    yasalTakipGruplari.replaceChildren();
+    const basliklar = [["active", "Süre devam ediyor (8–4 gün)"], ["approaching", "Süre yaklaşıyor (3–1 gün)"], ["lastDay", "Son gün (0 gün)"], ["expired", "Süresi dolmuş"], ["missing", "Geliş tarihi eksik"]];
+    let toplam = 0;
+    basliklar.forEach(([key, baslik]) => {
+        const kartlar = gruplar[key]; toplam += kartlar.length;
+        if (!kartlar.length) return;
+        const bolum = document.createElement("section"); bolum.className = "legal-group";
+        const h = document.createElement("h3"); h.textContent = `${baslik} (${kartlar.length})`; bolum.appendChild(h);
+        const liste = document.createElement("ul"); liste.className = "legal-list";
+        kartlar.forEach(kart => { const li = document.createElement("li"); li.appendChild(kart); liste.appendChild(li); });
+        bolum.appendChild(liste); yasalTakipGruplari.appendChild(bolum);
+    });
+    if (!toplam) { const bos = document.createElement("p"); bos.className = "legal-empty"; bos.textContent = "Takip edilecek hatalı fatura bulunmuyor."; yasalTakipGruplari.appendChild(bos); }
+    yasalTakipKutusu.open = false;
+}
+
 function sonuclariGoster(faturalar, hatalar) {
     aktifFaturalar = faturalar;
     aktifHatalar = hatalar;
+    yasalTakibiGuncelle(faturalar, hatalar);
     bulguSatirlari = [];
     odemeTablosuGovdesi.replaceChildren();
+    tumFaturalarGovdesi.replaceChildren();
+    tumFaturalarBolumu.open = false;
+    tumFaturaSayaci.textContent = `${faturalar.length} fatura`;
+    gecmisUyariListesi.replaceChildren();
     bulguListesi.replaceChildren();
     firmaFiltresi.replaceChildren();
     hataTuruFiltresi.replaceChildren();
@@ -547,9 +671,27 @@ function sonuclariGoster(faturalar, hatalar) {
     hataTuruFiltresi.appendChild(tumTurler);
     bulguAramaAlani.value = "";
 
+    const gecmisMukumerrleri = hatalar.filter(hata =>
+        hata.kural_adi === "Mükerrer fatura (geçmişte ödendi)"
+    );
+    gecmisMukumerrleri.forEach(hata => {
+        const satir = document.createElement("li");
+        satir.textContent = `${hata.gonderen_firma} / ${hata.fatura_no} — ${hata.gerceklesen_deger}; ${hata.beklenen_deger}.`;
+        gecmisUyariListesi.appendChild(satir);
+    });
+    gecmisUyariAlani.hidden = gecmisMukumerrleri.length === 0;
+
     faturalar.forEach(fatura => {
         const toplam = sayiyaCevir(fatura.fatura_toplami);
         const tevkifat = sayiyaCevir(fatura.tevkifat_tutari);
+        const sonucSatiri = document.createElement("tr");
+        [fatura.fatura_no, fatura.gonderen_firma, fatura.fatura_tarihi, fatura.odeme_durumu].forEach(deger => {
+            const hucre = document.createElement("td");
+            hucre.textContent = deger || "Belirtilmedi";
+            sonucSatiri.appendChild(hucre);
+        });
+        tumFaturalarGovdesi.appendChild(sonucSatiri);
+
         const satir = document.createElement("tr");
         [fatura.fatura_no, fatura.gonderen_firma, `${degeriGoster(toplam - tevkifat)} TL`].forEach(metin => {
             const hucre = document.createElement("td");
@@ -615,10 +757,14 @@ faturaFormu.addEventListener("submit", async olay => {
     durumGoster("Dosyalar okunuyor ve faturalar kontrol ediliyor…");
 
     try {
-        const [faturaMetni, kuralYaniti] = await Promise.all([
+        const [faturaMetni, kuralYaniti, gecmisYaniti] = await Promise.all([
             dosya.text(),
             fetch("karsilastirma.csv").then(response => {
                 if (!response.ok) throw new Error(`karsilastirma.csv okunamadı (${response.status})`);
+                return response.text();
+            }),
+            fetch("gecmis-faturalar.csv").then(response => {
+                if (!response.ok) throw new Error(`gecmis-faturalar.csv okunamadı (${response.status})`);
                 return response.text();
             })
         ]);
@@ -639,7 +785,15 @@ faturaFormu.addEventListener("submit", async olay => {
             throw new Error("karsilastirma.csv içinde okunabilir fiyat kuralı bulunamadı.");
         }
 
-        const hatalar = tumKontrolleriCalistir(faturalar, kurallar);
+        const gecmisFaturalar = csvOku(gecmisYaniti);
+        const gerekliGecmisSutunlar = ["firma_adi", "fatura_no", "fatura_tarihi", "odeme_durumu"];
+        const mevcutGecmisSutunlar = Object.keys(gecmisFaturalar[0] ?? {});
+        const eksikGecmisSutunlar = gerekliGecmisSutunlar.filter(sutun => !mevcutGecmisSutunlar.includes(sutun));
+        if (gecmisFaturalar.length === 0 || eksikGecmisSutunlar.length > 0) {
+            throw new Error(`gecmis-faturalar.csv boş veya gerekli sütunlar eksik: ${eksikGecmisSutunlar.join(", ")}`);
+        }
+
+        const hatalar = tumKontrolleriCalistir(faturalar, kurallar, gecmisFaturalar);
         sonuclariGoster(faturalar, hatalar);
         durumGoster("Kontrol tamamlandı.", "success");
         console.log("Fatura kontrolü bulguları:", hatalar);

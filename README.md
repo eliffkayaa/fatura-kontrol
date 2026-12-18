@@ -20,9 +20,9 @@
   - Yasal itiraz süresinin takibi kolaylaşacaktır
   - Manuel kontrol sistemi en aza düşürülerek çalışanlara kolaylık ve vakit kazandıracaktır
 ## 6. Riskler
-- `karsilastirma.csv` dosyasını şimdilik örnek verilerle tarafımdan hazırlanmıştır. Gerçek kullanımda anlaşmalı firmalardan alınan güncel fiyatlar satın alma veya operasyon departmanı tarafından muhasebe sorumlusuna iletilecektir. Muhasebe sorumlusu bu fiyat listesini kontrol ederek fatura denetiminde kullanacaktır. 
+- `karsilastirma.csv` dosyasını şimdilik örnek verilerle tarafımdan hazırlanmıştır. Şu an şirkette bu verileri operasyon alıyor fakat doğrudan muhsabeye aktaran kimse yok.
 
-**Öngörülen çözüm:** Fiyat listesinin satın alma ve operasyon departmanlarından temin edilmesi, yetkili kişiler tarafından güncellenmesi ve muhasebenin ortak bir sistem üzerinden bu listeye erişmesi planlanmaktadır. Bu süreç şirketle görüşülerek netleştirilmelidir.
+**Öngörülen çözüm:**  Anlaşmalı fiyatların operasyon departmanına e-posta veya sözleşme yoluyla ulaşması sonrasında ortak bir fiyat listesinde tutulması, yetkili kişiler tarafından güncellenmesi ve muhasebe departmanının bu listeye erişebilmesi planlanmaktadır. Böylece farklı kişilerin ayrı Excel dosyaları kullanmasından kaynaklanan tutarsızlıkların önüne geçilmesi hedeflenmektedir.
 
 ## Hata türü               Kontrol kuralı
 . Mükerrer fatura   -->    Gelen faturanın firma adı ve fatura numarası daha önce kaydedilmiiş faturalarla karşılaştırılır
@@ -62,6 +62,22 @@
     - Uygulanan tevkifat oranı, Gelir İdaresi Başkanlığı'nın güncel KDV Genel Uygulama Tebliği ve ilgili mevzuat hükümleriyle karşılaştırılmalıdır
     - Tevkifat uygulanması gereken işlem türü belirlenmelidir. Faturaya girilen tevkifat oranı ilgili işlem türü için geçerli oranla uyuşmuyorsa sistem uyarı vermelidir.
     
+---
+
+**Kullanıcı hikayesi 6:** Bir muhasebe sorumlusu olarak yeni gelen faturaların geçmişte ödenmiş faturalarla karşılaştırılmasını istiyorum. Böylece aynı faturanın tekrar gönderilmesi durumunda mükerrer ödeme yapılmasını önleyebilirim.
+
+  .Kabul Kriterleri
+- Sistem, yeni gelen faturayı geçmiş dönemlerdeki faturalarla karşılaştırmalıdır.
+- Aynı firma adı ve fatura numarasına sahip geçmiş kaydın ödeme durumu tam olarak `Ödendi` ise mükerrer fatura uyarısı vermelidir; diğer durumlar ödenmiş kabul edilmemelidir.
+- Uyarıda eşleşen faturanın bilgileri ve ödeme durumu gösterilmelidir.
+
+**Kullanıcı hikayesi 7:** Bir muhasebe sorumlusu olarak operasyon veya satın alma departmanından alınan güncel ve onaylanmış fiyat listesinin sisteme aktarılmasını istiyorum. Böylece gelen faturaları anlaşmalı fiyatlarla karşılaştırarak hatalı veya fazla ücretlendirmeleri tespit edebilirim.
+
+ .Kabul Kriterleri
+- Fiyat listesi, firmalardan alınan sözleşme ve fiyat tekliflerine göre yetkili personel tarafından hazırlanmalıdır.
+- Fiyat listesi, fiyat değişikliklerinde yetkili personel tarafından güncellenebilmelidir.
+- Onaylanan fiyat listesi sisteme aktarılmalı ve fatura kontrollerinde kullanılmalıdır.
+
 ---
         
 
@@ -134,10 +150,11 @@ Güncel test verisinde F002'nin matrahı 16.000 + 1.500 = 17.500 TL, KDV'si 3.50
 
 ## Ölçüm Sonuçları
 
-Güncel test verisi `faturalar.csv` içinde 24 satır ve firma + fatura numarasına göre 23 farklı fatura kimliği içerir. `beklenen-hatalar.md` ile uyumlu beklenen sonuç 15 bulgudur. Fiyat, KDV ve toplam kontrollerinde tolerans 1 TL; tevkifat tutarında 0,01 TL, tevkifat oranında 0,0001'dir.
+Güncel test verisi `faturalar.csv` içinde 24 fatura satırı ve firma + fatura numarasına göre 23 farklı fatura kimliği içerir. Ödeme durumu sayıları satır bazında **21 Ödendi, 1 Bekliyor ve 2 Ödenmedi** şeklindedir. Bağımsız geçmiş örneklemi `gecmis-faturalar.csv` ile kontrol edildiğinde 1 geçmiş ödeme uyarısı dahil beklenen toplam 16 bulgudur. FirmaA/F001 tek mükerrer fatura kimliğidir; aynı kimlik hem geçmişte ödenmiş hem de yüklenen CSV'de iki kez bulunduğundan bir geçmiş uyarısı ve bir normal mükerrer bulgusu üretir. Fiyat, KDV ve toplam kontrollerinde tolerans 1 TL; tevkifat tutarında 0,01 TL, tevkifat oranında 0,0001'dir.
 
 | Kontrol kuralı | Beklenen bulgu |
 |---|---:|
+| Mükerrer fatura (geçmişte ödendi) | 1 |
 | Olası mükerrer konteyner | 1 |
 | Mükerrer fatura | 1 |
 | Konteyner boyutu | 1 |
@@ -148,17 +165,21 @@ Güncel test verisi `faturalar.csv` içinde 24 satır ve firma + fatura numaras�
 | Tevkifat oranı | 3 |
 | Tevkifat tutarı | 3 |
 | Fatura toplamı | 1 |
-| **Toplam bulgu** | **15** |
+| **Toplam bulgu** | **16** |
 
 F005'in konteyner boyutu geçersiz olduğundan fiyat kontrolleri atlanır. F007, F015 ve F019 kara faturalarının KDV dahil bedeli yeni test fiyatlarıyla 12.000 TL eşiğini aşar; proje kuralına göre beklenen tevkifat oranı 0,2'dir. Bu kayıtlarda oran ve tutar kasıtlı olarak yanlış bırakıldığı için her biri iki tevkifat bulgusu üretir. F002 ve F011'de tevkifat doğru hesaplanmıştır. F021'in 0,50 TL fiyat farkı 1 TL tolerans içinde kalır ve hata oluşturmaz. Ayrıntılı bulgular ve yeni KDV/tevkifat hesapları `beklenen-hatalar.md` içindedir.
 
+Geçmiş fatura kontrolü firma adı ve fatura numarasını birlikte eşleştirir; geçmiş kaydın `odeme_durumu` değeri yalnızca tam olarak `Ödendi` ise ve yeni yüklemede aynı firma+numara varsa uyarı verir. `Bekliyor`, `Ödenmedi` ve boş değerler uyarı üretmez; eşleşmeyen geçmiş kayıtlar da bulgu oluşturmaz. Testte yalnızca FirmaA/F001 geçmişte ödenmiştir ve yüklenen dosyada eşleşir. FirmaA/F022 bekliyor, FirmaA/F023 ve FirmaB/F001 ödenmemiştir. FirmaGecmis/ARSIV-001 ödenmiş bir geçmiş kaydı olmasına rağmen yüklenen dosyada eşleşmesi olmadığından uyarı üretmez. Normal CSV mükerrerliği ve geçmiş ödeme uyarısı ayrı bulgu türleridir.
+
 Bu veri setindeki fiyat farkı toplamı 7.500 TL'dir: F007 ek ücretinde 2.500 TL, F012 taşıma ücretinde 2.500 TL ve F015 taşıma ücretinde 2.500 TL. Bu tutara mükerrer fatura riski dahil değildir. FirmaA/F001'in fazladan kopyası için olası mükerrer ödeme riski 840 TL olarak ayrı değerlendirilir. Uygulamadaki tüm parasal bulgular da eklendiğinde seçili bulgulara bağlı toplam fazla ödeme 10.230 TL olur.
 
-`faturalar-hatasiz-test.csv`, boş sonuç mesajını denemek için kullanılan ayrı, tek kayıtlı test dosyasıdır; 24 satırlık veri setine dahil değildir.
+`faturalar-hatasiz-test.csv`, geçmiş kayıtta `Bekliyor` durumundaki FirmaA/F022 için mükerrer uyarısı verilmemesini ve hatasız sonuç mesajını doğrulayan ayrı, tek kayıtlı test dosyasıdır; 24 satırlık veri setine dahil değildir. Tam test dosyasında 8 farklı fatura kimliği hatalı, 15 kimlik sorunsuzdur; tekrar eden FirmaA/F001 iki satır olsa da tek mükerrer kimlik olarak sayılır.
 
 ## 3. Gün: Özet Kartları ve Fazla Ödeme
 
-Sonuç ekranındaki kontrol edilen fatura, hatalı fatura, toplam fazla ödeme ve hata türü dağılımı kartları, firma ve hata türü filtreleriyle birlikte güncellenir. Filtrelenmiş tablo ve kartlar aynı görünür bulgu kümesini kullanır. Birden fazla bulgusu olan fatura, hatalı fatura sayısında firma adı + fatura numarasından oluşan tek kimlikle sayılır. Kontrol edilen fatura sayısı da aynı kimlik kuralıyla hesaplanır; tekrarlanan CSV satırları tek fatura kimliği sayılır. Firma filtresi tek başına seçildiğinde o firmadaki tüm farklı fatura kimlikleri kapsanır. Hata türü filtresi seçildiğinde yalnızca bu türde görünür bulgusu bulunan farklı fatura kimlikleri kapsanır. Birleşik firma ve hata türü filtresi her iki koşulu birlikte uygular.
+Sonuç ekranında **Kontrol Sonuçları** ve **Hatalı Faturalar** ayrı bölümlerdir. Tüm yüklenen faturalar, fatura numarası, firma adı, fatura tarihi ve ödeme durumu ile başlangıçta kapalı bir açılır listede gösterilir. Bu listede sorunsuz faturalar da bulunur. **Hatalı Faturalar** bölümü yalnızca kontrol kurallarının hata veya olası hata bulgularını gösterir; ödeme durumunun `Bekliyor` ya da `Ödenmedi` olması tek başına bulgu değildir. Geçmişte tam olarak `Ödendi` durumundaki eşleşme mevcut mükerrer fatura uyarısını üretmeye devam eder.
+
+Özet kartları, firma ve hata türü filtreleriyle birlikte güncellenir. Filtrelenmiş tablo ve kartlar aynı görünür bulgu kümesini kullanır. Birden fazla bulgusu olan fatura, hatalı fatura sayısında firma adı + fatura numarasından oluşan tek kimlikle sayılır. Kontrol edilen fatura sayısı da aynı kimlik kuralıyla hesaplanır; tekrarlanan CSV satırları tek fatura kimliği sayılır. Firma filtresi tek başına seçildiğinde o firmadaki tüm farklı fatura kimlikleri kapsanır. Hata türü filtresi seçildiğinde yalnızca bu türde görünür bulgusu bulunan farklı fatura kimlikleri kapsanır. Birleşik firma ve hata türü filtresi her iki koşulu birlikte uygular.
 
 Toplam fazla ödeme yalnızca görünür, parasal etkili bulgulardan hesaplanır:
 
@@ -180,6 +201,7 @@ CSV UTF-8 kodlamasıyla ve başında UTF-8 BOM (`EF BB BF`) olacak şekilde üre
 
 - Kullanıcının seçtiği fatura CSV dosyası, `fatura-kontrol.js` içinde `dosya.text()` ile okunur ve JavaScript ile tarayıcıda işlenir.
 - Kod incelemesinde fatura içeriğini harici bir sunucuya gönderen bir istek bulunmamıştır. Kod, fiyat kurallarını almak için ayrıca proje içindeki `karsilastirma.csv` dosyasını `fetch()` ile okur.
+- Geçmiş fatura karşılaştırması için `gecmis-faturalar.csv` dosyası da tarayıcıda okunur; bu örnek dosya gerçek şirket verisi içermez.
 - Fatura verilerinde firma adları, taşıma ücretleri ve başka ticari bilgiler bulunabilir.
 - Bu verilerin gereksiz yere dış sistemlere aktarılmaması, şirketin ticari gizliliğinin korunmasına yardımcı olur.
 
@@ -188,4 +210,17 @@ CSV UTF-8 kodlamasıyla ve başında UTF-8 BOM (`EF BB BF`) olacak şekilde üre
 -Projenin analiz süreci, mevcut işleyiş, belirlenen problemler, sistem gereksinimleri hakkında ayrıntılı bilgiye aşağıdaki belgeden ulaşabilirsiniz.
 
 * [İş Analizi ve Sistem Gereksinimleri](docs/is-analizi.md)
-  
+
+## Geçmişte Ödenmiş Fatura Kontrolü
+
+`gecmis-faturalar.csv`, `firma_adi`, `fatura_no`, `fatura_tarihi` ve `odeme_durumu` sütunlarını içerir ve `faturalar.csv` dosyasından bağımsız tarihçe kaydıdır. Yeni yüklenen faturalarla yalnızca firma adı ve fatura numarası eşleşen kayıtlar değerlendirilir. Eşleşen geçmiş kaydın ödeme durumu tam olarak `Ödendi` ise uyarı gösterilir; `Bekliyor`, `Ödenmedi` ve boş durumlar ödenmiş sayılmaz. Eşleşmeyen ödenmiş bir tarihçe kaydı otomatik olarak mükerrer bulgu üretmez. Firma ve numara karşılaştırmasında baştaki/sondaki boşluklar yok sayılır ve Türkçe küçük harfe dönüştürülür.
+
+Deneme için `faturalar.csv` dosyasını yükle: FirmaA/F001 için bir geçmişte ödenmiş uyarısı ve aynı kimliğin ikinci CSV satırı için bir normal mükerrer uyarısı beklenir. FirmaA/F021 aynı firmaya ait olsa da F001'den farklı numaralıdır ve eşleşmemelidir. FirmaA/F022 (`Bekliyor`), FirmaA/F023 (`Ödenmedi`) ve FirmaB/F001 (`Ödenmedi`) geçmişte ödenmiş uyarısı almamalıdır. Ödenmiş FirmaGecmis/ARSIV-001 yüklenen dosyayla eşleşmediği için uyarı üretmemelidir. `faturalar-hatasiz-test.csv` yalnızca bir fatura göstermeli ve sıfır hata bulgusu üretmelidir.
+
+## Yasal İtiraz Süresi Takibi
+
+Sonuç ekranındaki kapalı varsayılan açılır kutu, yalnızca hata veya olası hata bulunan firma+fatura numarası kimliklerini izler. Ödeme durumu tek başına takip nedeni değildir. Süre, fatura tarihinden değil CSV'deki `gelis_tarihi` takvim gününden hesaplanır; son itiraz günü geliş tarihine 8 takvim günü eklenerek bulunur. Tarihler saat dilimine çevrilmeden takvim günü seri numarasıyla karşılaştırılır.
+
+8–4 gün `Süre devam ediyor`, 3–1 gün `Süre yaklaşıyor`, 0 gün `Son gün`, negatif değer `Süresi dolmuş` olarak gösterilir. “3 gün ve altı” özeti 0 günü de kapsar; son gün ayrı kırmızı gruptadır. `gelis_tarihi` boş veya geçersizse tarih tahmin edilmez ve ayrı eksik tarih grubunda gösterilir. Tarihler yalnızca sentetik test verisidir, gerçek şirket kayıtlarını temsil etmez.
+
+Güncel örnekte hatalı kimlikler içinde FirmaA/F001 8 gün, FirmaC/F003 4 gün, FirmaB/F005 3 gün, FirmaC/F007 1 gün, FirmaA/F012 son gün, FirmaA/F015 süresi dolmuş, FirmaA/F018 geliş tarihi eksik, FirmaC/F019 8 gün olarak test edilir. Hatasız dosyadaki fatura takip listesine eklenmemelidir.

@@ -104,9 +104,15 @@ FR-10: Her hata için fatura numarası, hata kuralı, beklenen değer ve faturad
 
 FR-11: Sistem hatalı faturaları firma bazında listeleyebilmelidir.
 
+FR-11a: Sistem, bütün yüklenen faturaları fatura numarası, firma adı, fatura tarihi ve ödeme durumuyla ayrı bir açılır alanda göstermeli; bu alan başlangıçta kapalı olmalıdır.
+
+FR-11b: Hatalı faturalar alanı yalnızca kontrol kuralı bulgusu olan faturaları göstermelidir. Ödeme durumu tek başına hata sayılmamalıdır.
+
 FR-12: İtiraz süresinin takibi için gerekli tarih bilgileri kullanılmalıdır.
 
 FR-13: Geçmiş fatura ve hata kayıtları görüntülenebilmelidir.
+
+FR-13a: Yeni faturalar bağımsız geçmiş kayıt dosyasıyla firma adı ve fatura numarası birlikte eşleştirilerek karşılaştırılmalıdır. Eşleşen geçmiş kaydın ödeme durumu tam olarak `Ödendi` ise mükerrer uyarısı üretilmelidir. `Bekliyor`, `Ödenmedi`, boş veya yüklenen faturalarla eşleşmeyen geçmiş kayıtlar uyarı üretmemelidir.
 
 FR-14: Sistem yüklenen faturalar üzerinden tespit edilen fazla ödeme tutarını hesaplamalıdır.
 
@@ -117,6 +123,7 @@ Projenin ilk prototipinde CSV dosyaları üzerinden çalışılmaktadır.
 Kullanılan temel dosyalar:
 
 * faturalar.csv: Test faturalarının tutulduğu dosya.
+* gecmis-faturalar.csv: Yüklenen dosyadan bağımsız geçmiş fatura ve ödeme durumu kayıtları.
 * karsilastirma.csv: Anlaşmalı fiyatların ve beklenen fiyatların tutulduğu dosya.
 * beklenen-hatalar.md: Testlerde bulunması beklenen hataların listesi.
 
@@ -124,7 +131,7 @@ JavaScript kullanılarak CSV verilerinin okunması ve kontrol edilmesi planlanma
 
 Tespit edilen bütün hatalar ortak bir hata listesinde toplanacaktır.
 
-Test aşamasında programın bulduğu hatalar ile beklenen hatalar karşılaştırılacaktır.
+Test aşamasında programın bulduğu hata türü ve sayıları ile beklenen sonuçlar karşılaştırılacaktır. Geçmiş kayıt CSV'sine yüklenen fatura dosyasının tamamı kopyalanmamalıdır; bu durumda aynı girdiler yapay olarak geçmiş mükerrer uyarılarına dönüşür.
 
 Önemli: CSV ile çalışan mevcut prototip, gerçek e-fatura entegrasyonu veya muhasebe programıyla bağlantı kurulduğu anlamına gelmez.
 
@@ -137,3 +144,11 @@ GÜEM Lojistik’teki temel problem yalnızca hatalı fatura gelmesi değildir. 
 Geliştirilecek Fatura Kontrol Sistemi, ödeme öncesinde fatura hatalarını tespit etmeyi, fazla ödemeleri hesaplamayı, hata nedenlerini açıklamayı ve geçmiş kayıtları takip etmeyi hedeflemektedir.
 
 Projenin sonraki aşamasında mevcut test verileri iyileştirilecek, kontrol kuralları doğrulanacak ve gerçek şirket işleyişine uygun veri aktarım yöntemleri değerlendirilecektir.
+
+## Yasal İtiraz Süresi Takibi
+
+Sonuç ekranındaki kapalı varsayılan açılır kutu, yalnızca hata veya olası hata bulunan firma+fatura numarası kimliklerini izler. Ödeme durumu tek başına takip nedeni değildir. Süre, fatura tarihinden değil CSV'deki `gelis_tarihi` takvim gününden hesaplanır; son itiraz günü geliş tarihine 8 takvim günü eklenerek bulunur. Tarihler saat dilimine çevrilmeden takvim günü seri numarasıyla karşılaştırılır.
+
+8–4 gün `Süre devam ediyor`, 3–1 gün `Süre yaklaşıyor`, 0 gün `Son gün`, negatif değer `Süresi dolmuş` olarak gösterilir. “3 gün ve altı” özeti 0 günü de kapsar; son gün ayrı kırmızı gruptadır. `gelis_tarihi` boş veya geçersizse tarih tahmin edilmez ve ayrı eksik tarih grubunda gösterilir. Tarihler yalnızca sentetik test verisidir, gerçek şirket kayıtlarını temsil etmez.
+
+Güncel örnekte hatalı kimlikler içinde FirmaA/F001 8 gün, FirmaC/F003 4 gün, FirmaB/F005 3 gün, FirmaC/F007 1 gün, FirmaA/F012 son gün, FirmaA/F015 süresi dolmuş, FirmaA/F018 geliş tarihi eksik, FirmaC/F019 8 gün olarak test edilir. Hatasız dosyadaki fatura takip listesine eklenmemelidir.
