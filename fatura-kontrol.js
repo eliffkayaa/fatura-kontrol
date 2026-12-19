@@ -308,6 +308,7 @@ const faturaDosyaAlani = document.querySelector("#invoice-file");
 const kontrolDugmesi = document.querySelector("#check-button");
 const durumAlani = document.querySelector("#status");
 const sonucBolumu = document.querySelector("#results");
+const yeniKontrolDugmesi = document.querySelector("#new-check");
 const kontrolEdilenSayaci = document.querySelector("#summary-checked");
 const hataliFaturaSayaci = document.querySelector("#summary-faulty");
 const fazlaOdemeSayaci = document.querySelector("#summary-overpayment");
@@ -734,7 +735,16 @@ function sonuclariGoster(faturalar, hatalar) {
     filtreAlani.hidden = false;
     filtreSayaci.hidden = false;
     sonucBolumu.hidden = false;
+    document.body.classList.add("has-results");
 }
+
+yeniKontrolDugmesi.addEventListener("click", () => {
+    sonucBolumu.hidden = true;
+    document.body.classList.remove("has-results");
+    faturaDosyaAlani.value = "";
+    durumGoster("Kontrole başlamak için bir CSV dosyası seç.");
+    faturaDosyaAlani.focus();
+});
 
 faturaFormu.addEventListener("submit", async olay => {
     olay.preventDefault();
@@ -800,6 +810,7 @@ faturaFormu.addEventListener("submit", async olay => {
         console.log(`Kontrol tamamlandı: ${faturalar.length} fatura, ${hatalar.length} toplam bulgu (genel tolerans: ${TOLERANS} TL; tevkifat tutarı toleransı: ${TEVKIFAT_AYARLARI.tutarToleransiTL} TL).`);
     } catch (hata) {
         sonucBolumu.hidden = true;
+        document.body.classList.remove("has-results");
         durumGoster(hata.message || "Dosyalar okunurken beklenmeyen bir hata oluştu.", "error");
         console.error("Fatura kontrolü yapılamadı:", hata);
     } finally {
