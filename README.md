@@ -129,5 +129,41 @@ Proje sürecinde:
 
 Bu proje, bir yazılım geliştirirken yalnızca kod yazmanın yeterli olmadığını; öncelikle problemi anlamak, doğru çözümü tasarlamak ve geliştirilen sistemi test etmek gerektiğini görmemi sağladı.
 
+## Kabul Testi: 1. Ölçüm
+
+**Test Tarihi:** 20.12.2026
+
+**Test Dosyası:** `kabul-testi-faturalar.csv`
+
+Test, mevcut kod üzerinde herhangi bir değişiklik yapılmadan gerçekleştirilmiştir.
+
+### Kabul testi :1.ölçüm
+
+| Ölçüm | Sonuç |
+|---|---:|
+| Kontrol edilen toplam fatura | 22 |
+| Hatalı fatura | 12 |
+| Hatasız fatura | 10 |
+| Tespit edilen hata bulgusu | 17 |
+| Tespit edilen fazla ödeme | 2.342 TL |
+
+### 2. Test Sırasında Gözlemlenen Durumlar
+
+- K112 faturası mükerrer fatura olarak tespit edilmiştir.
+- Küçük harfli `k112` kaydı sonuç tablosunda ayrı bir satır olarak gösterilmemiştir.
+- K104 faturasında ek ücret hatası tespit edilmiştir.
+- K105 ve K108 faturalarında taşıma ücreti farklılıkları tespit edilmiştir.
+- K106 ve K107 faturalarında tevkifat farklılıkları tespit edilmiştir.
+- K111 faturasında KDV tutarı ve fatura toplamı farklılıkları tespit edilmiştir.
+- K118 faturasında KDV oranı, KDV tutarı ve fatura toplamı farklılıkları tespit edilmiştir.
+- K120 faturasında fiyat kuralı bulunamadığı tespit edilmiştir.
+
+### 3. İlk Ölçüm Değerlendirmesi
+
+Sistem, 22 faturanın 12 tanesini hatalı, 10 tanesini hatasız olarak sınıflandırmıştır. Toplam 17 hata bulgusu oluşturmuş ve 2.342 TL fazla ödeme tespit etmiştir.
+
+K112 ve k112 kayıtlarının ayrı gösterilmemesi, ilk ölçümde gözlemlenen bir durum olarak kaydedilmiştir.
+
+
 
 
