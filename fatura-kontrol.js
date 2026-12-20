@@ -312,6 +312,7 @@ const yeniKontrolDugmesi = document.querySelector("#new-check");
 const kontrolEdilenSayaci = document.querySelector("#summary-checked");
 const hataliFaturaSayaci = document.querySelector("#summary-faulty");
 const fazlaOdemeSayaci = document.querySelector("#summary-overpayment");
+const hatasizFaturaSayaci = document.querySelector("#summary-clean");
 const hataDagilimiAlani = document.querySelector("#summary-distribution");
 const odemeBolumu = document.querySelector("#payment-summary");
 const yasalTakipKutusu = document.querySelector("#legal-deadline-tracker");
@@ -334,6 +335,16 @@ const firmaFiltresi = document.querySelector("#finding-company");
 const hataTuruFiltresi = document.querySelector("#finding-type");
 const filtreSayaci = document.querySelector("#filter-count");
 const bulgulariIndirDugmesi = document.querySelector("#download-findings");
+const filtreleriTemizleDugmesi = document.querySelector("#clear-filters");
+const oncekiSayfaDugmesi = document.querySelector("#page-prev");
+const sonrakiSayfaDugmesi = document.querySelector("#page-next");
+const sayfaGostergesi = document.querySelector("#page-indicator");
+const sayfalamaOzeti = document.querySelector("#pagination-summary");
+const sonKontrolZamani = document.querySelector("#last-check-time");
+const sonGunSayaci = document.querySelector("#legal-count-last-day");
+let gorunenBulguKayitlari = [];
+let aktifSayfa = 1;
+const sayfaBoyutu = 7;
 let aktifFaturalar = [];
 let aktifHatalar = [];
 let bulguSatirlari = [];
@@ -439,9 +450,15 @@ function kartlariGuncelle(hatalar) {
     const gorunenFaturaKimlikleri = new Set(gorunenFaturalar.map(faturaAnahtari));
     const hataliFaturalar = new Set(gorunenHatalar.map(faturaAnahtari));
 
+    gorunenBulguKayitlari = gorunenHatalar;
+    const sayfaSayisi = Math.max(1, Math.ceil(gorunenHatalar.length / sayfaBoyutu));
+    aktifSayfa = Math.min(aktifSayfa, sayfaSayisi);
+    const sayfaBaslangici = (aktifSayfa - 1) * sayfaBoyutu;
+
     bulgulariIndirDugmesi.disabled = gorunenHatalar.length === 0;
     kontrolEdilenSayaci.textContent = degeriGoster(gorunenFaturaKimlikleri.size);
     hataliFaturaSayaci.textContent = degeriGoster(hataliFaturalar.size);
+    hatasizFaturaSayaci.textContent = degeriGoster(Math.max(0, gorunenFaturaKimlikleri.size - hataliFaturalar.size));
     fazlaOdemeSayaci.textContent = `${degeriGoster(fazlaOdemeHesapla(gorunenHatalar, aktifFaturalar))} TL`;
     hataDagilimiAlani.replaceChildren();
     const dagilim = new Map();
@@ -464,9 +481,14 @@ function kartlariGuncelle(hatalar) {
     }
 
     bulguSatirlari.forEach(({ satir, hata }) => {
-        satir.hidden = !gorunenHatalar.includes(hata);
+        const sira = gorunenHatalar.indexOf(hata);
+        satir.hidden = sira < sayfaBaslangici || sira >= sayfaBaslangici + sayfaBoyutu;
     });
     filtreSayaci.textContent = `${gorunenHatalar.length} / ${hatalar.length} bulgu gösteriliyor`;
+    sayfalamaOzeti.textContent = gorunenHatalar.length ? `${gorunenHatalar.length} kayıttan ${sayfaBaslangici + 1}–${Math.min(sayfaBaslangici + sayfaBoyutu, gorunenHatalar.length)} arası gösteriliyor` : "Gösterilecek kayıt yok";
+    sayfaGostergesi.textContent = `${aktifSayfa} / ${sayfaSayisi}`;
+    oncekiSayfaDugmesi.disabled = aktifSayfa <= 1;
+    sonrakiSayfaDugmesi.disabled = aktifSayfa >= sayfaSayisi;
     bosSonucMesaji.hidden = gorunenHatalar.length > 0;
     bulguTablosuAlani.hidden = gorunenHatalar.length === 0;
 }
@@ -477,9 +499,7 @@ function csvHucreyeCevir(deger) {
 }
 
 function gorunenBulgulariCsvIndir() {
-    const gorunenBulgular = bulguSatirlari
-        .filter(({ satir }) => !satir.hidden)
-        .map(({ hata }) => hata);
+    const gorunenBulgular = gorunenBulguKayitlari;
     if (gorunenBulgular.length === 0) return;
 
     const basliklar = [
@@ -525,6 +545,7 @@ function gorunenBulgulariCsvIndir() {
 }
 
 function bulgulariFiltrele() {
+    aktifSayfa = 1;
     kartlariGuncelle(aktifHatalar);
 }
 
@@ -532,6 +553,28 @@ bulguAramaAlani.addEventListener("input", bulgulariFiltrele);
 firmaFiltresi.addEventListener("change", bulgulariFiltrele);
 hataTuruFiltresi.addEventListener("change", bulgulariFiltrele);
 bulgulariIndirDugmesi.addEventListener("click", gorunenBulgulariCsvIndir);
+filtreleriTemizleDugmesi.addEventListener("click", () => {
+    firmaFiltresi.value = "";
+    hataTuruFiltresi.value = "";
+    bulguAramaAlani.value = "";
+    bulgulariFiltrele();
+});
+oncekiSayfaDugmesi.addEventListener("click", () => { if (aktifSayfa > 1) { aktifSayfa--; kartlariGuncelle(aktifHatalar); } });
+sonrakiSayfaDugmesi.addEventListener("click", () => { aktifSayfa++; kartlariGuncelle(aktifHatalar); });
+document.querySelectorAll("[data-legal-filter]").forEach(button => button.addEventListener("click", () => {
+    yasalTakipKutusu.open = true;
+    const key = button.dataset.legalFilter;
+    const groups = [...yasalTakipGruplari.querySelectorAll(".legal-group")];
+    groups.forEach(group => { group.hidden = group.dataset.legalGroup !== key; });
+    yasalTakipGruplari.querySelector(".legal-empty")?.remove();
+    if (!groups.some(group => group.dataset.legalGroup === key)) {
+        const empty = document.createElement("p");
+        empty.className = "legal-empty";
+        empty.textContent = "Bu durumda takip edilecek fatura bulunmuyor.";
+        yasalTakipGruplari.appendChild(empty);
+    }
+    yasalTakipGruplari.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}));
 
 function durumGoster(mesaj, tur = "") {
     durumAlani.textContent = mesaj;
@@ -623,15 +666,16 @@ function yasalTakibiGuncelle(faturalar, hatalar) {
         gruplar[group].push(sonuc.kart);
     });
     yasalAktifSayaci.textContent = String(gruplar.active.length);
-    yasalYaklasanSayaci.textContent = String(gruplar.approaching.length + gruplar.lastDay.length);
+    yasalYaklasanSayaci.textContent = `${gruplar.approaching.length} Fatura`;
     yasalDolmusSayaci.textContent = String(gruplar.expired.length);
+    sonGunSayaci.textContent = `${gruplar.lastDay.length} Fatura`;
     yasalTakipGruplari.replaceChildren();
     const basliklar = [["active", "Süre devam ediyor (8–4 gün)"], ["approaching", "Süre yaklaşıyor (3–1 gün)"], ["lastDay", "Son gün (0 gün)"], ["expired", "Süresi dolmuş"], ["missing", "Geliş tarihi eksik"]];
     let toplam = 0;
     basliklar.forEach(([key, baslik]) => {
         const kartlar = gruplar[key]; toplam += kartlar.length;
         if (!kartlar.length) return;
-        const bolum = document.createElement("section"); bolum.className = "legal-group";
+        const bolum = document.createElement("section"); bolum.className = "legal-group"; bolum.dataset.legalGroup = key; bolum.hidden = true;
         const h = document.createElement("h3"); h.textContent = `${baslik} (${kartlar.length})`; bolum.appendChild(h);
         const liste = document.createElement("ul"); liste.className = "legal-list";
         kartlar.forEach(kart => { const li = document.createElement("li"); li.appendChild(kart); liste.appendChild(li); });
@@ -644,6 +688,7 @@ function yasalTakibiGuncelle(faturalar, hatalar) {
 function sonuclariGoster(faturalar, hatalar) {
     aktifFaturalar = faturalar;
     aktifHatalar = hatalar;
+    sonKontrolZamani.textContent = new Intl.DateTimeFormat("tr-TR", { dateStyle: "short", timeStyle: "short" }).format(new Date());
     yasalTakibiGuncelle(faturalar, hatalar);
     bulguSatirlari = [];
     odemeTablosuGovdesi.replaceChildren();
@@ -711,13 +756,34 @@ function sonuclariGoster(faturalar, hatalar) {
             hata.kural_adi,
             birimliDegeriGoster(hata.beklenen_deger, hata.kural_adi),
             birimliDegeriGoster(hata.gerceklesen_deger, hata.kural_adi),
-            farkiGoster(hata.beklenen_deger, hata.gerceklesen_deger, hata.kural_adi)
+            `${degeriGoster(fazlaOdemeHesapla([hata], aktifFaturalar))} TL`
         ];
         degerler.forEach(deger => {
             const hucre = document.createElement("td");
-            hucre.textContent = deger;
+            if (deger === hata.kural_adi) {
+                const etiket = document.createElement("span");
+                etiket.className = `error-tag ${/KDV|tevkifat/i.test(hata.kural_adi) ? "tax" : ""}`;
+                etiket.textContent = deger;
+                hucre.appendChild(etiket);
+            } else hucre.textContent = deger;
             satir.appendChild(hucre);
         });
+        const durumHucre = document.createElement("td");
+        const durumEtiketi = document.createElement("span");
+        durumEtiketi.className = "status-tag";
+        durumEtiketi.textContent = "Hatalı";
+        durumHucre.appendChild(durumEtiketi);
+        satir.appendChild(durumHucre);
+        const detayHucre = document.createElement("td");
+        const detay = document.createElement("details");
+        detay.className = "row-detail";
+        const detayBaslik = document.createElement("summary");
+        detayBaslik.textContent = "Detay";
+        const detayMetni = document.createElement("div");
+        detayMetni.textContent = `Beklenen: ${birimliDegeriGoster(hata.beklenen_deger, hata.kural_adi)} · Gerçekleşen: ${birimliDegeriGoster(hata.gerceklesen_deger, hata.kural_adi)}`;
+        detay.append(detayBaslik, detayMetni);
+        detayHucre.appendChild(detay);
+        satir.appendChild(detayHucre);
         bulguListesi.appendChild(satir);
         bulguSatirlari.push({ satir, hata });
     });
