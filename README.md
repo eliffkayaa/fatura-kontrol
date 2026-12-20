@@ -140,7 +140,7 @@ Bu proje, bir yazılım geliştirirken yalnızca kod yazmanın yeterli olmadığ
 
 ## Proje Akış Şeması
 ![Fatura Ödeme Akış Şeması] (docs/fatura-odeme-akis-semasi.png)
-[Düzenlenebilir Draw.io Kaynağı] (docs/fatura-odeme-akis-semasi.drawio))
+[Düzenlenebilir Draw.io Kaynağı] (docs/fatura-odeme-akis-semasi.drawio)
 
 ## Kabul Testi: 1. Ölçüm
 
