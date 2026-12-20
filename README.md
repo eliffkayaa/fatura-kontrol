@@ -1,5 +1,11 @@
-# SORUN
--  Lojistik şirketimize tedarikçilerden ve nakliye firmalarından gelen yanlış faturalar.
+# Fatura Kontrol Sistemi
+
+GÜEM Lojistik’e gelen faturaları belirlenen kurallara göre kontrol ederek olası hataları ve fazla ödemeleri tespit eden, yasal itiraz sürelerini takip eden bir sistemdir.
+
+**Canlı Demo:** https://fatura-kontrol-silk.vercel.app/fatura.html
+![Fatura Kontrol Sistemi](proje.fotografı2.png)
+
+[Buraya uygulamanın ekran görüntüsünü ekle]
   ## 1.Kimi etkiliyor ?
   - Kontrolu gerçekleştiren muhasebe çalışanlarını
   - Şirketi ve müşterileri
@@ -81,21 +87,7 @@
 ---
         
 
-# SÖZLÜK
-## 1. Bir sevkiyatta kimlerden fatura gelir?
 
-- **Gemi hattı:** Yükün deniz yoluyla taşınmasını sağlayan taşıyıcı firmadır.Deniz taşımacılığı hizmeti karşılığında navlun ücreti ve sözleşmeye bağlı ek hizmetler için şirkete fatura gönderir.
-- **Liman/terminal işletmesi:** Konteyner elleçleme, terminal, depolama gibi hizmetler için fatura gönderebilir.
-- **Yurt içi nakliyeci:** Konteynerin limana götürülmesi veya limandan alınarak  müşteriye taşınması için fatura gönderebilir.
-- **Diğer hizmet sağlayıcılar:** Gümrük müşaviri, depo veya sigorta şirketi gibi firmalar da hizmetlerine göre fatura gönderebilir.
-- **Navlun:** Bir yükün bir yerden başka bir yere taşınması için ödenen ücrettir.
-- **THC (Terminal Handling Charge / Terminal Elleçleme Ücreti):** denizyolu taşımacılığında konteynerlerin liman sahası içinde elleçlenmesi (indirme, bindirme, saha taşıması ve istifleme) için alınan ek ücrettir. BAF ise  (Bunker Adjustment Factor) gemi yakıtı fiyatındaki değişimleri dengelemek için alınan yakıt ek ücretidir.
-- **20'lik konteyner:** Genellikle 20 feet uzunluğunda olan ve daha küçük hacimli yükler için kullanılan konteynerdir.
-- **40'lık konteyner:** 20'lik konteynere göre daha uzun ve daha fazla yük kapasitesi sağlayan konteynerdir.
-- **Döviz kuru:** Yabancı bir para biriminin Türk lirası karşılığını gösteren değerdir.
-- **KDV:** Mal veya hizmet alımında hesaplanan katma değer vergisidir.
-- **Tevkifat:** Verginin belirli bir kısmının alıcı tarafından kesilerek vergi dairesine ödenmesidir.
-- **İade faturası:** Daha önce yapılan bir satışın tamamen veya kısmen geri alınması durumunda düzenlenen faturadır.
 
 ## KDV Tevkifatı: Mevzuat ve Proje Varsayımları
 
