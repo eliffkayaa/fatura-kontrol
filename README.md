@@ -129,6 +129,9 @@ Proje sürecinde:
 
 Bu proje, bir yazılım geliştirirken yalnızca kod yazmanın yeterli olmadığını; öncelikle problemi anlamak, doğru çözümü tasarlamak ve geliştirilen sistemi test etmek gerektiğini görmemi sağladı.
 
+## Proje Akış Şeması
+![Fatura Ödeme Akış Şeması] (docs/fatura-odeme-akis-semasi.png)
+
 ## Kabul Testi: 1. Ölçüm
 
 **Test Tarihi:** 20.12.2026
