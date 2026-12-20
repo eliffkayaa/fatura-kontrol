@@ -113,6 +113,15 @@ Yapay zekâdan aşağıdaki konularda yararlanılmıştır:
 
 Yapay zekâ tarafından sunulan kod ve öneriler doğrudan kabul edilmemiş; proje gereksinimleri ve hazırlanan test verileri doğrultusunda kontrol edilmiştir. Yapay zekâ bu projede karar verici değil, geliştirme sürecini destekleyen bir yardımcı olarak kullanılmıştır.
 
+**Yapay Zekâ Kullanımında Karşılaşılan Hatalar**:Yapay zekâdan yazılım geliştirme ve hata ayıklama sürecinde destek aldım. Ancak verdiği her cevabın doğru olmadığını gördüm.
+
+- Bazen mevcut kodu ve dosya yapısını yeterince incelemeden çözüm önerdi.
+- İstenen tasarımı tam olarak anlamadığı durumlarda gereksiz veya istenmeyen kod değişiklikleri önerdi.
+- Bazı hata tespitlerinde mevcut kodu yanlış yorumlayarak aslında doğru olan bölümlerin değiştirilmesini önerdi.
+- README düzenlemesi sırasında Markdown görsel ekleme kodunun hatalı olduğunu söyledi. Ancak kodu tekrar kontrol ettiğimde görsel ekleme işaretinin zaten bulunduğunu fark ettim.
+
+Bu süreçte yapay zekânın önerilerini doğrudan uygulamak yerine kodu kendim kontrol etmenin, test etmenin ve verilen önerinin gerçekten sorunu çözüp çözmediğini doğrulamanın önemli olduğunu öğrendim.
+
 ## 8. Ne Öğrendim?
 
 Bu proje sayesinde yalnızca yazılım geliştirme konusunda değil, bir iş problemini analiz etme ve çözüm sürecini yönetme konusunda da deneyim kazandım.
@@ -131,6 +140,7 @@ Bu proje, bir yazılım geliştirirken yalnızca kod yazmanın yeterli olmadığ
 
 ## Proje Akış Şeması
 ![Fatura Ödeme Akış Şeması] (docs/fatura-odeme-akis-semasi.png)
+[Düzenlenebilir Draw.io Kaynağı] (docs/fatura-odeme-akis-semasi.drawio))
 
 ## Kabul Testi: 1. Ölçüm
 
