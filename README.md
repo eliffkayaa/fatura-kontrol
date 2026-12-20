@@ -4,7 +4,7 @@ GÜEM Lojistik’e gelen faturaları belirlenen kurallara göre kontrol ederek o
 
 **Canlı Demo:** https://fatura-kontrol-silk.vercel.app/fatura.html
 
-![Fatura Kontrol Sistemi](proje.fotografı2.png)
+![Fatura Kontrol Sistemi](web-fotografı.png)
 
 ## SORUN
 
