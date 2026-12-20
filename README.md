@@ -138,9 +138,11 @@ Proje sürecinde:
 
 Bu proje, bir yazılım geliştirirken yalnızca kod yazmanın yeterli olmadığını; öncelikle problemi anlamak, doğru çözümü tasarlamak ve geliştirilen sistemi test etmek gerektiğini görmemi sağladı.
 
-## Proje Akış Şeması
-![Fatura Ödeme Akış Şeması] (docs/fatura-odeme-akis-semasi.png)
-[Düzenlenebilir Draw.io Kaynağı] (docs/fatura-odeme-akis-semasi.drawio)
+### Proje Akış Şeması
+
+![Fatura Ödeme Akış Şeması](https://raw.githubusercontent.com/eliffkayaa/fatura-kontrol/main/docs/fatura-odeme-akis-semasi.png)
+
+[Draw.io Kaynağını Düzenle](docs/fatura-odeme-akis-semasi.drawio)
 
 ## Kabul Testi: 1. Ölçüm
 
