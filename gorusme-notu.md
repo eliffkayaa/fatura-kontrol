@@ -6,6 +6,6 @@
 - Ayda yaklaşık 300 faturadan 20-30 tanesinde hata tespit edilmektedir.
 - Yasal itiraz süresi geçince ilgili faturalar için iade talebi bulunmaktadır.
 - Hatalar özellikle gemi hatlarından gelen faturalarda (pdf olarak atılıyormuş) ve ek ücret kalemlerinde daha sık görülüyor.
-- Faturaların düzeltilmesi yaklaşık 2-3 haftayı bulabilmektedir. Bu süreçte de yaklaşık 40-50 bin TL civarında ceza ödendiği belirtilmiştir
+- Faturaların düzeltilmesi yaklaşık 2-3 haftayı bulabilmektedir. Bu süreçte yaklaşık 40-50 bin TL civarında fazla ödeme yapıldığı belirtilmiştir.
 - Hatalı fatura süreçleri nedeniyle de bazen müşteri kayıpları yaşanmaktadır.
 - Mevcut sistemde faturalar manuel girilmektedir.

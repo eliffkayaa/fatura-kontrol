@@ -12,8 +12,19 @@ function parayaYuvarla(tutar) {
     return Math.round((tutar + Number.EPSILON) * 100) / 100;
 }
 
-// CSV alanlarını virgül ve çift tırnak kurallarına göre ayrıştırır.
+// CSV ayırıcısını başlık satırından seçer, sonra alanları tırnak kurallarıyla ayrıştırır.
 function csvOku(metin) {
+    let virguller = 0;
+    let noktaliVirguller = 0;
+    let baslikTirnakIcinde = false;
+    for (let i = 0; i < metin.length && metin[i] !== "\n" && metin[i] !== "\r"; i += 1) {
+        if (metin[i] === '"') {
+            if (baslikTirnakIcinde && metin[i + 1] === '"') i += 1;
+            else baslikTirnakIcinde = !baslikTirnakIcinde;
+        } else if (!baslikTirnakIcinde && metin[i] === ",") virguller += 1;
+        else if (!baslikTirnakIcinde && metin[i] === ";") noktaliVirguller += 1;
+    }
+    const ayirici = noktaliVirguller > virguller ? ";" : ",";
     const satirlar = [];
     let satir = [];
     let alan = "";
@@ -28,7 +39,7 @@ function csvOku(metin) {
             } else {
                 tirnakIcinde = !tirnakIcinde;
             }
-        } else if (karakter === "," && !tirnakIcinde) {
+        } else if (karakter === ayirici && !tirnakIcinde) {
             satir.push(alan);
             alan = "";
         } else if ((karakter === "\n" || karakter === "\r") && !tirnakIcinde) {
@@ -135,6 +146,7 @@ function gecmisFaturaKontrolEt(faturalar, gecmisFaturalar) {
         const gecmisKaydi = gecmisFaturalar.find(kayit =>
             anahtar(kayit.firma_adi) === firmaAnahtari &&
             anahtar(kayit.fatura_no) === faturaNoAnahtari &&
+            anahtar(kayit.fatura_tarihi) === anahtar(fatura.fatura_tarihi) &&
             kayit.odeme_durumu === "Ödendi"
         );
         if (!gecmisKaydi) return;
@@ -292,6 +304,8 @@ const faturaSutunlari = [
     "fatura_no",
     "gonderen_firma",
     "tasima_turu",
+    "fatura_tarihi",
+    "gelis_tarihi",
     "konteyner_no",
     "konteyner_boyutu",
     "faturadaki_tasima_ucreti",
@@ -300,12 +314,14 @@ const faturaSutunlari = [
     "kdv_tutari",
     "tevkifat_orani",
     "tevkifat_tutari",
-    "fatura_toplami"
+    "fatura_toplami",
+    "odeme_durumu"
 ];
 
 const faturaFormu = document.querySelector("#invoice-form");
 const faturaDosyaAlani = document.querySelector("#invoice-file");
 const kontrolDugmesi = document.querySelector("#check-button");
+const ornekVeriDugmesi = document.querySelector("#example-data-button");
 const durumAlani = document.querySelector("#status");
 const sonucBolumu = document.querySelector("#results");
 const yeniKontrolDugmesi = document.querySelector("#new-check");
@@ -344,7 +360,7 @@ const sonKontrolZamani = document.querySelector("#last-check-time");
 const sonGunSayaci = document.querySelector("#legal-count-last-day");
 let gorunenBulguKayitlari = [];
 let aktifSayfa = 1;
-const sayfaBoyutu = 7;
+const sayfaBoyutu = window.matchMedia("(min-width: 900px)").matches ? 12 : 7;
 let aktifFaturalar = [];
 let aktifHatalar = [];
 let bulguSatirlari = [];
@@ -376,11 +392,20 @@ function fazlaOdemeHesapla(hatalar, faturalar) {
         if (!fatura) return;
 
         const hataTurleri = new Set(faturaHatalari.map(hata => hata.kural_adi));
-        if (hataTurleri.has("Mükerrer fatura")) {
-            kayitlar.slice(1).forEach(tekrar => {
-                const faturaTutari = sayiyaCevir(tekrar.fatura_toplami);
-                if (Number.isFinite(faturaTutari)) toplam += Math.max(0, faturaTutari);
-            });
+        const gecmisMukumerr = hataTurleri.has("Mükerrer fatura (geçmişte ödendi)");
+        const dosyaIciMukumerr = hataTurleri.has("Mükerrer fatura");
+        if (gecmisMukumerr || dosyaIciMukumerr) {
+            const dosyaIciRisk = dosyaIciMukumerr
+                ? kayitlar.slice(1).reduce((araToplam, tekrar) => {
+                    const faturaTutari = sayiyaCevir(tekrar.fatura_toplami);
+                    return Number.isFinite(faturaTutari) ? araToplam + Math.max(0, faturaTutari) : araToplam;
+                }, 0)
+                : 0;
+            // Geçmiş CSV'sinde tutar yok; eşleşen yükleme kaydındaki gerçek toplam kullanılır.
+            const gecmisRisk = gecmisMukumerr
+                ? kayitlar.map(kayit => sayiyaCevir(kayit.fatura_toplami)).find(Number.isFinite) ?? 0
+                : 0;
+            toplam += Math.max(dosyaIciRisk, gecmisRisk);
         }
 
         // Aynı faturanın birden çok kopyasında aynı kalem farkını bir kez say.
@@ -408,14 +433,6 @@ function fazlaOdemeHesapla(hatalar, faturalar) {
             const hata = faturaHatalari.find(kayit => kayit.kural_adi === "Tevkifat tutarı");
             // Daha az tevkifat kesilmesi, taşıyıcıya fazla ödeme doğurabilir.
             toplam += pozitifFark(hata.gerceklesen_deger, hata.beklenen_deger);
-        } else if (hataTurleri.has("Tevkifat oranı")) {
-            const hata = faturaHatalari.find(kayit => kayit.kural_adi === "Tevkifat oranı");
-            const kdvTutari = sayiyaCevir(fatura.kdv_tutari);
-            const beklenenOran = sayiyaCevir(hata.beklenen_deger);
-            const gerceklesenTevkifat = sayiyaCevir(fatura.tevkifat_tutari);
-            if (Number.isFinite(kdvTutari) && Number.isFinite(beklenenOran) && Number.isFinite(gerceklesenTevkifat)) {
-                toplam += Math.max(0, kdvTutari * beklenenOran - gerceklesenTevkifat);
-            }
         }
  
         const fiyatVeyaVergiHatasi = faturaHatalari.some(hata => [
@@ -428,6 +445,30 @@ function fazlaOdemeHesapla(hatalar, faturalar) {
     });
 
     return parayaYuvarla(toplam);
+}
+
+function bulguFazlaOdemeHesapla(hata, hatalar, faturalar) {
+    if (hata.kural_adi === "Tevkifat oranı") return 0;
+
+    const faturaHatalari = hatalar.filter(kayit => faturaAnahtari(kayit) === faturaAnahtari(hata));
+    const ayniTurHatalari = faturaHatalari.filter(kayit => kayit.kural_adi === hata.kural_adi);
+    if (ayniTurHatalari[0] !== hata) return 0;
+
+    const mukerrerHatalari = faturaHatalari.filter(kayit =>
+        kayit.kural_adi === "Mükerrer fatura" || kayit.kural_adi === "Mükerrer fatura (geçmişte ödendi)"
+    );
+    if (mukerrerHatalari.includes(hata)) {
+        const gecmisHatasi = mukerrerHatalari.find(kayit => kayit.kural_adi === "Mükerrer fatura (geçmişte ödendi)");
+        const birincilMukumerr = gecmisHatasi || mukerrerHatalari[0];
+        return hata === birincilMukumerr ? fazlaOdemeHesapla(mukerrerHatalari, faturalar) : 0;
+    }
+
+    if (hata.kural_adi === "KDV oranı" && faturaHatalari.some(kayit => kayit.kural_adi === "KDV tutarı")) return 0;
+    if (hata.kural_adi === "Fatura toplamı" && faturaHatalari.some(kayit => [
+        "Taşıma ücreti", "Ek ücret", "KDV oranı", "KDV tutarı", "Tevkifat oranı", "Tevkifat tutarı"
+    ].includes(kayit.kural_adi))) return 0;
+
+    return fazlaOdemeHesapla([hata], faturalar);
 }
 
 function kartlariGuncelle(hatalar) {
@@ -469,13 +510,27 @@ function kartlariGuncelle(hatalar) {
         bos.textContent = "Bulgu yok";
         hataDagilimiAlani.appendChild(bos);
     } else {
+        const enYuksekSayi = Math.max(...dagilim.values());
         [...dagilim.entries()].sort(([a], [b]) => a.localeCompare(b, "tr-TR")).forEach(([tur, sayi]) => {
             const satir = document.createElement("li");
             const etiket = document.createElement("span");
+            etiket.className = "distribution-label";
             etiket.textContent = tur;
             const miktar = document.createElement("strong");
-            miktar.textContent = degeriGoster(sayi);
-            satir.append(etiket, miktar);
+            miktar.className = "distribution-count";
+            miktar.textContent = `${degeriGoster(sayi)} bulgu`;
+            const baslik = document.createElement("div");
+            baslik.className = "distribution-item-heading";
+            baslik.append(etiket, miktar);
+            const cubuk = document.createElement("span");
+            cubuk.className = "distribution-bar";
+            cubuk.setAttribute("role", "img");
+            cubuk.setAttribute("aria-label", `${tur}: ${sayi} bulgu`);
+            const dolgu = document.createElement("span");
+            dolgu.className = "distribution-bar-fill";
+            dolgu.style.width = `${Math.max(8, sayi / enYuksekSayi * 100)}%`;
+            cubuk.appendChild(dolgu);
+            satir.append(baslik, cubuk);
             hataDagilimiAlani.appendChild(satir);
         });
     }
@@ -505,6 +560,7 @@ function gorunenBulgulariCsvIndir() {
     const basliklar = [
         "fatura no",
         "firma",
+        "fatura tarihi",
         "hata türü",
         "beklenen",
         "faturadaki",
@@ -521,6 +577,7 @@ function gorunenBulgulariCsvIndir() {
         return [
             hata.fatura_no,
             hata.gonderen_firma,
+            fatura?.fatura_tarihi || "",
             hata.kural_adi,
             birimliDegeriGoster(hata.beklenen_deger, hata.kural_adi),
             birimliDegeriGoster(hata.gerceklesen_deger, hata.kural_adi),
@@ -727,26 +784,55 @@ function sonuclariGoster(faturalar, hatalar) {
     });
     gecmisUyariAlani.hidden = gecmisMukumerrleri.length === 0;
 
+    const fazlaOdemeYazilanFaturalar = new Set();
     faturalar.forEach(fatura => {
         const toplam = sayiyaCevir(fatura.fatura_toplami);
         const tevkifat = sayiyaCevir(fatura.tevkifat_tutari);
+        const faturaKimligi = faturaAnahtari(fatura);
+        const faturaHatalari = hatalar.filter(hata => faturaAnahtari(hata) === faturaKimligi);
         const sonucSatiri = document.createElement("tr");
-        [fatura.fatura_no, fatura.gonderen_firma, fatura.fatura_tarihi, fatura.odeme_durumu].forEach(deger => {
+        const hataBilgisi = faturaHatalari.length
+            ? faturaHatalari.map(hata => `${hata.kural_adi}: ${birimliDegeriGoster(hata.beklenen_deger, hata.kural_adi)} → ${birimliDegeriGoster(hata.gerceklesen_deger, hata.kural_adi)}`).join(" · ")
+            : "Bulgu yok";
+        [
+            fatura.fatura_no,
+            fatura.gonderen_firma,
+            fatura.fatura_tarihi,
+            fatura.odeme_durumu,
+            faturaHatalari.length ? "Hatalı" : "Hatasız",
+            hataBilgisi
+        ].forEach((deger, index) => {
             const hucre = document.createElement("td");
+            if (index === 4) hucre.className = faturaHatalari.length ? "invoice-error-status" : "invoice-clean-status";
+            if (index === 5) hucre.className = "invoice-error-info";
             hucre.textContent = deger || "Belirtilmedi";
             sonucSatiri.appendChild(hucre);
         });
         tumFaturalarGovdesi.appendChild(sonucSatiri);
 
         const satir = document.createElement("tr");
-        [fatura.fatura_no, fatura.gonderen_firma, `${degeriGoster(toplam - tevkifat)} TL`].forEach(metin => {
+        const fazlaOdeme = fazlaOdemeYazilanFaturalar.has(faturaKimligi)
+            ? 0
+            : fazlaOdemeHesapla(faturaHatalari, faturalar);
+        if (fazlaOdeme > 0) fazlaOdemeYazilanFaturalar.add(faturaKimligi);
+        const odenecekTutar = Number.isFinite(toplam) && Number.isFinite(tevkifat)
+            ? `${degeriGoster(toplam - tevkifat)} TL`
+            : "—";
+        [
+            fatura.fatura_no,
+            fatura.gonderen_firma,
+            odenecekTutar,
+            fazlaOdeme > 0 ? `${degeriGoster(fazlaOdeme)} TL` : "—"
+        ].forEach((metin, index) => {
             const hucre = document.createElement("td");
+            if (index === 3 && fazlaOdeme > 0) hucre.className = "overpayment-value";
             hucre.textContent = metin;
             satir.appendChild(hucre);
         });
         odemeTablosuGovdesi.appendChild(satir);
     });
     odemeBolumu.hidden = false;
+    odemeBolumu.open = false;
 
     hatalar.forEach(hata => {
         const satir = document.createElement("tr");
@@ -756,7 +842,9 @@ function sonuclariGoster(faturalar, hatalar) {
             hata.kural_adi,
             birimliDegeriGoster(hata.beklenen_deger, hata.kural_adi),
             birimliDegeriGoster(hata.gerceklesen_deger, hata.kural_adi),
-            `${degeriGoster(fazlaOdemeHesapla([hata], aktifFaturalar))} TL`
+            hata.kural_adi === "Tevkifat oranı"
+                ? "-"
+                : `${degeriGoster(bulguFazlaOdemeHesapla(hata, hatalar, aktifFaturalar))} TL`
         ];
         degerler.forEach(deger => {
             const hucre = document.createElement("td");
@@ -768,22 +856,6 @@ function sonuclariGoster(faturalar, hatalar) {
             } else hucre.textContent = deger;
             satir.appendChild(hucre);
         });
-        const durumHucre = document.createElement("td");
-        const durumEtiketi = document.createElement("span");
-        durumEtiketi.className = "status-tag";
-        durumEtiketi.textContent = "Hatalı";
-        durumHucre.appendChild(durumEtiketi);
-        satir.appendChild(durumHucre);
-        const detayHucre = document.createElement("td");
-        const detay = document.createElement("details");
-        detay.className = "row-detail";
-        const detayBaslik = document.createElement("summary");
-        detayBaslik.textContent = "Detay";
-        const detayMetni = document.createElement("div");
-        detayMetni.textContent = `Beklenen: ${birimliDegeriGoster(hata.beklenen_deger, hata.kural_adi)} · Gerçekleşen: ${birimliDegeriGoster(hata.gerceklesen_deger, hata.kural_adi)}`;
-        detay.append(detayBaslik, detayMetni);
-        detayHucre.appendChild(detay);
-        satir.appendChild(detayHucre);
         bulguListesi.appendChild(satir);
         bulguSatirlari.push({ satir, hata });
     });
@@ -807,9 +879,29 @@ function sonuclariGoster(faturalar, hatalar) {
 yeniKontrolDugmesi.addEventListener("click", () => {
     sonucBolumu.hidden = true;
     document.body.classList.remove("has-results");
+    gecmisUyariListesi.replaceChildren();
+    gecmisUyariAlani.hidden = true;
     faturaDosyaAlani.value = "";
     durumGoster("Kontrole başlamak için bir CSV dosyası seç.");
     faturaDosyaAlani.focus();
+});
+
+ornekVeriDugmesi.addEventListener("click", async () => {
+    ornekVeriDugmesi.disabled = true;
+    durumGoster("Örnek faturalar yükleniyor…");
+    try {
+        const yanit = await fetch("faturalar.csv");
+        if (!yanit.ok) throw new Error(`faturalar.csv okunamadı (${yanit.status})`);
+        const metin = await yanit.text();
+        const dosyaAktarimi = new DataTransfer();
+        dosyaAktarimi.items.add(new File([metin], "faturalar.csv", {type: "text/csv"}));
+        faturaDosyaAlani.files = dosyaAktarimi.files;
+        faturaFormu.requestSubmit();
+    } catch (hata) {
+        durumGoster(hata.message || "Örnek fatura dosyası okunamadı.", "error");
+        console.error("Örnek fatura yüklenemedi:", hata);
+        ornekVeriDugmesi.disabled = false;
+    }
 });
 
 faturaFormu.addEventListener("submit", async olay => {
@@ -829,6 +921,7 @@ faturaFormu.addEventListener("submit", async olay => {
     }
 
     kontrolDugmesi.disabled = true;
+    ornekVeriDugmesi.disabled = true;
     sonucBolumu.hidden = true;
     durumGoster("Dosyalar okunuyor ve faturalar kontrol ediliyor…");
 
@@ -881,5 +974,6 @@ faturaFormu.addEventListener("submit", async olay => {
         console.error("Fatura kontrolü yapılamadı:", hata);
     } finally {
         kontrolDugmesi.disabled = false;
+        ornekVeriDugmesi.disabled = false;
     }
 });

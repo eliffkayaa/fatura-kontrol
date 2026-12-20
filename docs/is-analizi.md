@@ -152,3 +152,74 @@ Sonuç ekranındaki kapalı varsayılan açılır kutu, yalnızca hata veya olas
 8–4 gün `Süre devam ediyor`, 3–1 gün `Süre yaklaşıyor`, 0 gün `Son gün`, negatif değer `Süresi dolmuş` olarak gösterilir. “3 gün ve altı” özeti 0 günü de kapsar; son gün ayrı kırmızı gruptadır. `gelis_tarihi` boş veya geçersizse tarih tahmin edilmez ve ayrı eksik tarih grubunda gösterilir. Tarihler yalnızca sentetik test verisidir, gerçek şirket kayıtlarını temsil etmez.
 
 Güncel örnekte hatalı kimlikler içinde FirmaA/F001 8 gün, FirmaC/F003 4 gün, FirmaB/F005 3 gün, FirmaC/F007 1 gün, FirmaA/F012 son gün, FirmaA/F015 süresi dolmuş, FirmaA/F018 geliş tarihi eksik, FirmaC/F019 8 gün olarak test edilir. Hatasız dosyadaki fatura takip listesine eklenmemelidir.
+
+## Gereksinimler
+**Kullanıcı hikayesi 1:** Muhasebe sorumlusu olarak aynı faturanın sistemde iki kez ödenmesini istemiyorum.
+. Kabul kriteri
+- Aynı firma ve aynı fatura numarasıyla sisteme gelen ikinci fatura mükerrer fatura olarak işaretlenmelidir. Böylece sistemde tekrarlanma olmaz
+- Fatura numarası aynı ancak firma farklıysa mükerrer uyarısı verilmemelidir.
+- Aynı firmadan farklı konteynerlere ait farklı faturalar mükerrer sayılmamalıdır.
+---
+**Kullanıcı hikayesi 2:** Muhasebe sorumlusu olarak faturalarda yer alan ek ücretlerin (bekleme ücreti, yakıt farkı, elleçleme ücreti vb.) doğru ve eksiksiz girildiğini otomatik olarak kontrol edilmesini istiyorum. Böylece hatalı ücretlendirilmelerin önüne geçebilirim
+  . Kabuk kriterleri
+  - Sistem, faturada yer alan ek ücreti ayrı ayrı okuyabilmelidir.
+  - Ek ücretlerin ilgili taşıma ve hizmet kaydıyla eşleşmesi kontrol edilmedilidir.
+  - Yanlış ve tanımlı olmayan ek ücretler tespit edilip uyarı verilmelidir
+---
+ **Kullanıcı hikayesi 3:** Muhasebe sorumlusu olarak konteyner boyutlarının doğru girilmesini ve faturanın gerçek konteyner boyutuna göre hesaplanmasını istiyorum
+    . Kabul kriteri
+    - Sisteme girilen konteyner boyutu, rezervasyon belgesindeki konteyner bilgisiyle karşılaştırılmalıdır. Uyuşma olmuyorsa sistem uyarı vermelidir
+
+ ---
+**Kullanıcı hikayesi 4:** Muhasebe sorumlusu olarak faturadaki taşıma ücretinin onaylanmış navlun teklifi veya taşıma tarifesiyle karşılaştırılmasını isitiyorum
+      . Kabul kriterleri
+      - Faturadaki taşıma ücreti, anlaşmalı fiyat tarifesi ve taşıma kayıtlarıyla karşılaştırılımalıdır
+      - İki tutar arasında fark varsa sistem uyarı vermelidir
+      - Kontrol sonucu tespit edilen fiyat farkı kullanıcıya gösterilmelidir
+
+---
+**Kullanıcı hikayesi 5:** Muhasebe sorumlusu olarak KDV-Tevkifat oranlarının faturada yanlış hesaplanmasını istemiyorum.
+     . Kabul kriterleri
+    - Faturadaki oranlar kontrol edilmelidir.
+    - Uygulanan tevkifat oranı, Gelir İdaresi Başkanlığı'nın güncel KDV Genel Uygulama Tebliği ve ilgili mevzuat hükümleriyle karşılaştırılmalıdır
+    - Tevkifat uygulanması gereken işlem türü belirlenmelidir. Faturaya girilen tevkifat oranı ilgili işlem türü için geçerli oranla uyuşmuyorsa sistem uyarı vermelidir.
+
+---
+
+**Kullanıcı hikayesi 6:** Bir muhasebe sorumlusu olarak yeni gelen faturaların geçmişte ödenmiş faturalarla karşılaştırılmasını istiyorum. Böylece aynı faturanın tekrar gönderilmesi durumunda mükerrer ödeme yapılmasını önleyebilirim.
+
+  .Kabul Kriterleri
+- Sistem, yeni gelen faturayı geçmiş dönemlerdeki faturalarla karşılaştırmalıdır.
+- Aynı firma adı ve fatura numarasına sahip geçmiş kaydın ödeme durumu tam olarak `Ödendi` ise mükerrer fatura uyarısı vermelidir; diğer durumlar ödenmiş kabul edilmemelidir.
+- Uyarıda eşleşen faturanın bilgileri ve ödeme durumu gösterilmelidir.
+
+**Kullanıcı hikayesi 7:** Bir muhasebe sorumlusu olarak operasyon veya satın alma departmanından alınan güncel ve onaylanmış fiyat listesinin sisteme aktarılmasını istiyorum. Böylece gelen faturaları anlaşmalı fiyatlarla karşılaştırarak hatalı veya fazla ücretlendirmeleri tespit edebilirim.
+
+ .Kabul Kriterleri
+- Fiyat listesi, firmalardan alınan sözleşme ve fiyat tekliflerine göre yetkili personel tarafından hazırlanmalıdır.
+- Fiyat listesi, fiyat değişikliklerinde yetkili personel tarafından güncellenebilmelidir.
+- Onaylanan fiyat listesi sisteme aktarılmalı ve fatura kontrollerinde kullanılmalıdır.
+
+---
+
+## KDV Tevkifatı: Mevzuat ve Proje Varsayımları
+
+**KDV tevkifatı**, hesaplanan KDV'nin belirli bir kısmının alıcı tarafından kesilerek sorumlu sıfatıyla beyan edilmesidir. Bu projedeki oran, kesilen KDV payını ifade eder; matrah üzerinden uygulanan KDV oranı değildir.
+
+### Projenin kontrol ettiği örnek kural
+
+- **Kara yolu yük taşımacılığı:** Proje varsayımı, yurt içi kara yolu yük taşıma hizmeti için KDV'nin **2/10'unun** tevkif edilmesidir. CSV'deki `0.2`, `2/10` yani KDV'nin yüzde 20'si olarak okunur.
+- **Deniz ve hava:** Proje kuralı bu taşıma türlerinde tevkifat beklememektir. Bu, taşımacılık türüne dayalı bu örnek kontrolün varsayımıdır; başka nitelikteki bir hizmetin veya özel durumun hiçbir tevkifat doğuramayacağı anlamına gelmez.
+- **Eşik:** Mevzuattaki alt sınır, her bir kısmi tevkifat kapsamındaki işlemin **KDV dahil bedeline** uygulanır. İşlem bedeli ilgili yılın VUK 232 fatura düzenleme sınırını aşarsa tevkifat matrahının tamamı üzerinden hesaplanır. 2026 için bu tutar 12.000 TL'dir. Eşik her yıl güncellenebileceğinden kod başındaki ayar da işlem yılı için kontrol edilmelidir.
+- **Uygunluk şartları:** Mevzuat belirli alıcıları ve kapsam içindeki hizmetleri tanımlar. Bu uygulama alıcı statüsü, hizmetin gerçekten yük taşımacılığı olup olmadığı, alt yüklenici ilişkisi veya istisnaları CSV'den doğrulamıyor. Bu nedenle verdiği sonuç, hukuki uygunluk kararı değil proje verisine göre kural kontrolüdür.
+
+### Hesaplama örneği
+
+Güncel test verisinde F002'nin matrahı 16.000 + 1.500 = 17.500 TL, KDV'si 3.500 TL ve KDV dahil toplamı 21.000 TL'dir. Kara taşımacılığı için tevkifat oranı `0.2` olduğunda tevkifat `3.500 × 0.2 = 700 TL`; nakliyeciye ödenecek tutar `21.000 − 700 = 20.300 TL` olur. Tutarlar kuruşa yuvarlanır.
+
+### Kaynaklar
+
+1. **Kapsam ve oran:** [GİB KDV Genel Uygulama Tebliği, I/C-2.1.3.2.11](https://cdn.gib.gov.tr/api/gibportal-file/file/getFile?objectKey=MEVZUAT_TEBLIGLER%2FUNIVERSAL%2F2026%2Fkdv_genteb.pdf#page=37) — yük taşımacılığı için 2/10, kapsam ve kargo/alt yüklenici koşulları.
+2. **KDV dahil alt sınır:** Aynı Tebliğ, I/C-2.1.3.4.1 ve devamı (aynı [GİB Tebliğ metni](https://cdn.gib.gov.tr/api/gibportal-file/file/getFile?objectKey=MEVZUAT_TEBLIGLER%2FUNIVERSAL%2F2026%2Fkdv_genteb.pdf)) — işlem KDV dahil bedeli VUK 232 sınırını aşmadığında tevkifat yok; aşarsa bedelin tamamı dikkate alınır.
+3. **2026 tutarı:** [GİB Vergi Usul Kanunu Genel Tebliği Sıra No. 588](https://cdn.gib.gov.tr/api/gibportal-file/file/getFile?objectKey=MEVZUAT_TEBLIGLER%2FUNIVERSAL%2F2025%2F213_Teblig588.pdf#page=2) — VUK 232 için 2026 fatura düzenleme sınırı 12.000 TL.
+4. **Vergi sorumluluğunun kanuni dayanağı:** [3065 sayılı Katma Değer Vergisi Kanunu, madde 9](https://www.mevzuat.gov.tr/mevzuatmetin/1.5.3065.pdf).

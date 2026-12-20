@@ -1,0 +1,122 @@
+<mxfile host="app.diagrams.net" agent="ChatGPT" scale="1" border="0">
+  <diagram id="invoice-flow" name="Fatura Akış Şeması">
+    <mxGraphModel dx="1615" dy="1160" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1300" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="start" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=14;spacing=8;" value="FATURA ŞİRKETE ULAŞIR" vertex="1">
+          <mxGeometry height="60" width="260" x="590" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ef" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=8;" value="e-Fatura&lt;br&gt;Portala düşer&lt;br&gt;İlk sen görürsün" vertex="1">
+          <mxGeometry height="90" width="250" x="300" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="pdf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=8;" value="PDF fatura&lt;br&gt;Gemi hattı e-postayla operasyona gönderir&lt;br&gt;Operasyon sana iletir" vertex="1">
+          <mxGeometry height="110" width="300" x="890" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="merge" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=8;" value="&lt;b&gt;&lt;i&gt;Fatura incelemesi&lt;/i&gt;&lt;/b&gt;&lt;br&gt;Muhasebe sorumlusu faturayı inceler ve mükerrer fatura kontrolü yapar" vertex="1">
+          <mxGeometry height="75" width="260" x="590" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="ops" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=8;" value="&lt;b&gt;&lt;i&gt;Operasyonel doğrulama&lt;/i&gt;&lt;/b&gt;&lt;br&gt;Operasyon sorumlusu fatura bilgilerini taşıma ve hizmet kayıtlarıyla karşılaştırır.&amp;nbsp;Ek ücretleri ve taşıma bilgilerini teyit eder" vertex="1">
+          <mxGeometry height="90" width="320" x="560" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="decision" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFD966;strokeColor=#d6b656;fontSize=14;spacing=8;" value="Faturada hata var mı?" vertex="1">
+          <mxGeometry height="120" width="210" x="550" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;spacing=8;" value="Hata / tutarsızlık süreci&lt;br&gt;İlgili birimden düzeltme istenir&lt;br&gt;Yasal itiraz süresi şu an özel bir yöntemle takip edilmiyor&lt;br&gt;Süre geçerse iade talebi oluşturuluyor&lt;br&gt;Düzeltme 2–3 hafta sürebiliyor" vertex="1">
+          <mxGeometry height="170" width="390" x="70" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="list" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;spacing=8;" value="Hata yok&lt;br&gt;Fatura ödeme listesine eklenir" vertex="1">
+          <mxGeometry height="90" width="300" x="770" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="due" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=8;" value="Vade beklenir&lt;br&gt;Genellikle 30 gün" vertex="1">
+          <mxGeometry height="80" width="300" x="780" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="gm" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;spacing=8;" value="Ödeme listesi oluşturulur. Genel müdür/finans onayı alır. Fatura, yetkilendirilmiş bankaya gönderilir&amp;nbsp;" vertex="1">
+          <mxGeometry height="110" width="340" x="750" y="945" as="geometry" />
+        </mxCell>
+        <mxCell id="pay" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=14;spacing=8;" value="ÖDEME GERÇEKLEŞTİRİLİR" vertex="1">
+          <mxGeometry height="65" width="260" x="810" y="1090" as="geometry" />
+        </mxCell>
+        <mxCell id="dupcheck" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=8;dashed=1;" value="&lt;b&gt;&lt;i&gt;HATA KONTROLÜ 1&lt;br&gt;Mükerrer fatura&lt;/i&gt;&lt;/b&gt;&lt;br&gt;Fatura incelemesi / kayıt öncesi kontrol" vertex="1">
+          <mxGeometry height="95" width="340" x="70" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="sizecheck" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=8;dashed=1;" value="&lt;i&gt;&lt;b&gt;HATA KONTROLÜ 2&lt;/b&gt;&lt;/i&gt;&lt;br&gt;Konteyner boyutu konşimento ile karşılaştırılır" vertex="1">
+          <mxGeometry height="100" width="340" x="70" y="405" as="geometry" />
+        </mxCell>
+        <mxCell id="extracheck" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=8;dashed=1;" value="&lt;i&gt;&lt;b&gt;HATA KONTROLÜ 3&lt;/b&gt;&lt;/i&gt;&lt;br&gt;Ek ücret kalemleri yanlış girilmiş olabilir&lt;br&gt;Operasyon kayıtları ve destekleyici belgeler ile&amp;nbsp; karşılaştırılır" vertex="1">
+          <mxGeometry height="105" width="360" x="950" y="275" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="dupcheck" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;dashed=1;strokeColor=#b85450;strokeWidth=2;" target="merge" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="sizecheck" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;dashed=1;strokeColor=#b85450;strokeWidth=2;" target="merge" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="extracheck" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;dashed=1;strokeColor=#b85450;strokeWidth=2;" target="ops" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="ef" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="pdf" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="ef" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="merge" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="pdf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="merge" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="merge" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="ops" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="ops" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="decision" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="decision" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="err" value="Evet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="decision" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="list" value="Hayır">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="list" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="due" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="due" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="gm" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="gm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="pay" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="err" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#b85450;" target="ops" value="Düzeltme sonrası tekrar kontrol">
+          <mxGeometry relative="1" x="-0.1463" as="geometry">
+            <Array as="points">
+              <mxPoint x="660" y="640" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="UCCeXePCReCn_EVZwXZ8-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=8;dashed=1;" value="&lt;i&gt;&lt;b&gt;HATA KONTROLÜ 4&lt;/b&gt;&lt;/i&gt;&lt;br&gt;Yanlış taşıma ücreti&lt;div&gt;Faturadaki taşıma ücreti, anlaşmalı fiyat tarifesi ve taşıma kayıtları ile karşılaştırılı&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;r&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="105" width="360" x="950" y="408" as="geometry" />
+        </mxCell>
+        <mxCell id="UCCeXePCReCn_EVZwXZ8-8" edge="1" parent="1" source="gm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;innerLoopWaypoints=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="gm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UCCeXePCReCn_EVZwXZ8-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;spacing=8;dashed=1;" value="&lt;i&gt;&lt;b&gt;HATA KONTROLÜ 5&lt;/b&gt;&lt;/i&gt;&lt;br&gt;KDV/tevkifat kontrolü&lt;div&gt;Faturalardaki KDV ve&amp;nbsp; tevkifat tutarları, geçerli oranlar ve hesaplama bilgileriyle karşılaştırılır&lt;/div&gt;" vertex="1">
+          <mxGeometry height="105" width="360" x="940" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="UCCeXePCReCn_EVZwXZ8-11" edge="1" parent="1" source="ops" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;dashed=1;strokeColor=#b85450;strokeWidth=2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=0.75;exitY=1;exitDx=0;exitDy=0;" target="UCCeXePCReCn_EVZwXZ8-9" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="530" as="sourcePoint" />
+            <mxPoint x="1140" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="UCCeXePCReCn_EVZwXZ8-12" edge="1" parent="1" source="ops" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;dashed=1;strokeColor=#b85450;strokeWidth=2;" target="UCCeXePCReCn_EVZwXZ8-2" value="">
+          <mxGeometry relative="1" x="-0.2899" as="geometry">
+            <mxPoint x="890" y="560" as="sourcePoint" />
+            <mxPoint x="940" y="475" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
