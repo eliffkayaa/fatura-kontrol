@@ -200,7 +200,11 @@ function fiyatKontrolEt(faturalar, kurallar) {
             (anahtar(fatura.tasima_turu) !== anahtar("Deniz") ||
                 anahtar(kayit.konteyner_boyutu) === anahtar(fatura.konteyner_boyutu))
         );
-        const kural = konteynerBoyutuGecersiz ? null : bulunanKural;
+        const kural = bulunanKural ?? (
+            konteynerBoyutuGecersiz && konteynerKurallari.length === 1
+                ? konteynerKurallari[0]
+                : undefined
+        );
 
         if (!kural && !konteynerBoyutuGecersiz) {
             hataEkle(fatura, "Fiyat kuralı bulunamadı", "Firma/taşıma türü/konteyner boyutu eşleşmesi", "Eşleşme yok");
@@ -366,7 +370,10 @@ let aktifHatalar = [];
 let bulguSatirlari = [];
 
 function faturaAnahtari(kayit) {
-    return JSON.stringify([kayit.gonderen_firma ?? "", kayit.fatura_no ?? ""]);
+    return JSON.stringify([
+        anahtar(kayit.gonderen_firma),
+        anahtar(kayit.fatura_no)
+    ]);
 }
 
 function pozitifFark(beklenen, gerceklesen) {
@@ -651,6 +658,9 @@ function birimliDegeriGoster(deger, kuralAdi, farkMi = false) {
     if (!Number.isFinite(sayi)) return degeriGoster(deger);
 
     const bicimliSayi = degeriGoster(sayi);
+    if (kuralAdi === "Konteyner boyutu") {
+        return bicimliSayi;
+    }
     if (kuralAdi === "KDV oranı") {
         return `${bicimliSayi}%`;
     }
@@ -713,21 +723,21 @@ function yasalDurumGoster(fatura, kalanGun) {
 function yasalTakibiGuncelle(faturalar, hatalar) {
     const sorunluAnahtarlar = new Set(hatalar.map(faturaAnahtari));
     const gorulen = new Set();
-    const gruplar = {active: [], approaching: [], lastDay: [], expired: [], missing: []};
+    const gruplar = {active: [], approaching: [], "last-day": [], expired: [], missing: []};
     faturalar.forEach(fatura => {
         const key = faturaAnahtari(fatura);
         if (!sorunluAnahtarlar.has(key) || gorulen.has(key)) return;
         gorulen.add(key);
         const sonuc = yasalDurumGoster(fatura, itirazKalanGun(fatura.gelis_tarihi));
-        const group = sonuc.sinif === "active" ? "active" : sonuc.sinif === "approaching" ? "approaching" : sonuc.sinif === "last-day" ? "lastDay" : sonuc.sinif === "expired" ? "expired" : "missing";
+        const group = sonuc.sinif;
         gruplar[group].push(sonuc.kart);
     });
     yasalAktifSayaci.textContent = String(gruplar.active.length);
     yasalYaklasanSayaci.textContent = `${gruplar.approaching.length} Fatura`;
     yasalDolmusSayaci.textContent = String(gruplar.expired.length);
-    sonGunSayaci.textContent = `${gruplar.lastDay.length} Fatura`;
+    sonGunSayaci.textContent = `${gruplar["last-day"].length} Fatura`;
     yasalTakipGruplari.replaceChildren();
-    const basliklar = [["active", "Süre devam ediyor (8–4 gün)"], ["approaching", "Süre yaklaşıyor (3–1 gün)"], ["lastDay", "Son gün (0 gün)"], ["expired", "Süresi dolmuş"], ["missing", "Geliş tarihi eksik"]];
+    const basliklar = [["active", "Süre devam ediyor (8–4 gün)"], ["approaching", "Süre yaklaşıyor (3–1 gün)"], ["last-day", "Son gün (0 gün)"], ["expired", "Süresi dolmuş"], ["missing", "Geliş tarihi eksik"]];
     let toplam = 0;
     basliklar.forEach(([key, baslik]) => {
         const kartlar = gruplar[key]; toplam += kartlar.length;

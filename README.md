@@ -179,6 +179,41 @@ Sistem, 22 faturanın 12 tanesini hatalı, 10 tanesini hatasız olarak sınıfla
 
 K112 ve k112 kayıtlarının ayrı gösterilmemesi, ilk ölçümde gözlemlenen bir durum olarak kaydedilmiştir.
 
+### Kabul Testi: 2. Ölçüm
+
+Test, ilk ölçümde kullanılan aynı kabul testi dosyası (`kabul-testi-faturalar.csv`) ile gerçekleştirilmiştir. İlk ölçüm sonrasında belirlenen sorunlara yönelik kod düzenlemeleri uygulanmıştır.
+
+
+| Ölçüm | Sonuç |
+|---|---:|
+| Kontrol edilen toplam fatura | 22 |
+| Hatalı fatura | 12 |
+| Hatasız fatura | 10 |
+| Tespit edilen hata bulgusu | 17 |
+| Tespit edilen fazla ödeme | 24.002 TL |
+
+
+**Beklenen sonuç:** 12 hatalı fatura ve 24.002 TL fazla ödeme.
+
+### 2. Ölçüm Değerlendirmesi
+
+İkinci ölçüm sonuçları, ilk ölçüm sonuçlarıyla karşılaştırılarak değerlendirilmiştir.
+
+- K112 ve k112 kayıtlarının aynı fatura olarak değerlendirilmesi kontrol edilmiştir.
+- K109 faturasında konteyner boyutu fiyat listesinde bulunmadığı için sistem fatura toplamını da kontrol edemedi
+
+
+### İlk Testte Fark Ettiğim Eksikler
+
+İlk testi yaptıktan sonra sistemin bazı yerlerde doğru çalışmadığını fark gördüm. Hatalı faturaları buluyordu ama fazla ödeme hesaplamasında eksikler vardı.
+
+- K112 ve k112 aynı fatura olmasına rağmen sistem bunları hesaplama yaparken iki ayrı fatura gibi görüyordu. Bu yüzden fazla ödeme tutarı eksik çıkıyordu.Küçük harf duyarsızlığı vardı
+- K109 faturasında konteyner boyutu fiyat listesinde olmadığı için sistem toplam tutarı da kontrol etmiyordu.
+- K109'da konteyner boyutu 20 olarak yazılması gerekirken 20 TL şeklinde görünüyordu. Çünkü 20 burada ücret değil, konteyner boyutuydu.
+- Son Günü Gelen kartında 1 fatura görünüyordu ama karta bastığımda fatura listesi boş açılıyordu. Sonradan sayım ve listeleme tarafında farklı anahtarlar kullanıldığını fark ettim.
+
+
+
 
 
 
